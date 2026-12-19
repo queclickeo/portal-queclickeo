@@ -4,85 +4,142 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<style>:root{color-scheme:light dark;--bg:light-dark(#fafafa,#07130d);--ink:light-dark(#0b0b10,#eef6f1);--soft:light-dark(#5b6168,#a9b8af);--line:light-dark(#e3e7e5,#1f3328);--card:light-dark(#ffffff,#0c1d14);--mist:light-dark(#eafaf2,#0f2a1c);--green:#00a862;--deep:light-dark(#00804a,#3fd18f);--warn:light-dark(#b45309,#f5a524);--warnbg:light-dark(#fff4e5,#2a1d07);--bad:light-dark(#b42318,#ff8a80)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>/* QueClickeo · Portal de clientes · identidad: noche, azul brillante, rosa del punto, cyan de datos */
+:root{color-scheme:dark;--night:#000228;--panel:#0a1040;--panel2:#111a55;--line:#1d2a6b;--blue:#1A73E8;--pink:#FF2A6D;--cyan:#05DAE8;--amber:#F59E0B;--ink:#F8FAFC;--soft:#a9b4d6;--ok:#10B981;--bad:#ff7a9c;--r:18px}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.1;margin:0}
-.qp{background:var(--bg);min-height:100%}
-.bar{position:sticky;top:0;z-index:2;background:var(--card);border-bottom:1px solid var(--line);padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px}
-.logo{font:700 20px "Space Grotesk",sans-serif;color:var(--deep)}
-.who{font-size:13px;color:var(--soft);text-align:right}
-.hi{padding:14px 14px 4px}
-.hi h3{font-size:22px}
-.hi p{margin:4px 0 0;color:var(--soft);font-size:15px}
-.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 14px 4px}
-.chips button{flex:none;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 14px Inter,sans-serif;cursor:pointer}
-.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.post{background:var(--card);border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:12px 0}
-.ph{display:flex;align-items:center;gap:10px;padding:10px 14px}
-.av{width:34px;height:34px;border-radius:50%;background:var(--green);color:#04140b;display:grid;place-items:center;font:700 13px Inter,sans-serif;flex:none}
+html,body{background:var(--night)}
+body{margin:0;color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{font-family:Outfit,Inter,sans-serif;line-height:1.08;margin:0;letter-spacing:-.01em}
+.qp{min-height:100dvh;position:relative;isolation:isolate;
+  background:radial-gradient(120% 60% at 50% -10%,rgba(26,115,232,.35),transparent 60%),radial-gradient(80% 40% at 100% 100%,rgba(255,42,109,.12),transparent 70%),var(--night)}
+.qp::before{content:"";position:absolute;inset:0;z-index:-1;opacity:.5;pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='97' viewBox='0 0 56 97'%3E%3Cpath d='M28 0l28 16v32L28 64 0 48V16zM28 64v33' fill='none' stroke='%231A73E8' stroke-opacity='.13'/%3E%3C/svg%3E");
+  mask-image:linear-gradient(#000,transparent 70%);-webkit-mask-image:linear-gradient(#000,transparent 70%)}
+/* barra */
+.bar{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;
+  background:rgba(0,2,40,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid rgba(29,42,107,.8)}
+.logo{font:700 21px/1 Outfit,sans-serif;letter-spacing:-.02em;color:var(--ink);text-shadow:0 0 18px rgba(5,218,232,.45)}
+.logo i{display:inline-block;width:.32em;height:.32em;border-radius:50%;background:var(--pink);margin-left:2px;box-shadow:0 0 10px var(--pink)}
+.who{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--soft)}
+.help-btn{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--cyan);font:700 16px Outfit,sans-serif;cursor:pointer}
+/* entrada */
+.hero{position:relative;display:grid;justify-items:center;padding:26px 18px 0;text-align:center}
+.halo{position:relative;width:min(260px,64vw);aspect-ratio:1;display:grid;place-items:end center}
+.halo svg{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 0 22px rgba(5,218,232,.55))}
+.halo svg path{stroke-dasharray:900;stroke-dashoffset:900;animation:trazo 1.6s .2s cubic-bezier(.6,0,.2,1) forwards}
+.halo img{position:relative;width:88%;height:auto;display:block;mask-image:linear-gradient(#000 78%,transparent);-webkit-mask-image:linear-gradient(#000 78%,transparent);
+  opacity:0;transform:translateY(18px);animation:sube .9s .9s cubic-bezier(.2,.7,.2,1) forwards}
+@keyframes trazo{to{stroke-dashoffset:0}}
+@keyframes sube{to{opacity:1;transform:none}}
+.hero h1{font-size:clamp(30px,8vw,40px);font-weight:700;margin-top:6px;max-width:15ch}
+.hero p{color:var(--soft);margin:8px auto 0;max-width:34ch}
+.pin{position:relative;margin:20px 14px 28px;padding:22px 18px;border-radius:24px;background:linear-gradient(180deg,rgba(17,26,85,.92),rgba(10,16,64,.92));
+  border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.06)}
+.pin h3{font-size:24px;margin-bottom:4px}
+.pin label{display:block;margin:14px 0 6px;font-size:14px;color:var(--soft)}
+.pin .help{font-size:14px;color:var(--soft);margin:14px 0 0;text-align:center}
+.pin .help.top{text-align:left;margin:0 0 4px}
+input,textarea{width:100%;font:16px/1.4 Inter,sans-serif;padding:13px 14px;border-radius:14px;border:1px solid var(--line);background:rgba(0,2,40,.6);color:var(--ink);transition:border-color .2s,box-shadow .2s}
+input:focus,textarea:focus{outline:0;border-color:var(--cyan);box-shadow:0 0 0 4px rgba(5,218,232,.18)}
+textarea{min-height:84px;margin-top:10px;resize:vertical}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+/* botones */
+.go,.ok,.no{min-height:50px;border-radius:14px;font:600 16px Inter,sans-serif;cursor:pointer;border:0;transition:transform .12s,filter .2s,box-shadow .2s}
+.go,.ok{background:linear-gradient(135deg,var(--blue),#3d8bff);color:#fff;box-shadow:0 8px 24px rgba(26,115,232,.45)}
+.go{width:100%;margin-top:18px}
+.ok:hover,.go:hover{filter:brightness(1.12)}
+.ok:active,.go:active,.no:active{transform:scale(.97)}
+.no{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.no:hover{border-color:var(--pink)}
+.go:disabled{opacity:.6}
+.link{background:none;border:0;padding:8px 0;color:var(--cyan);font:500 14px Inter,sans-serif;cursor:pointer;min-height:44px;text-decoration:underline;text-underline-offset:3px}
+.err{color:var(--bad);font-weight:600;margin:12px 0 0}
+button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+/* saludo y filtros */
+.hi{display:flex;align-items:center;gap:14px;padding:20px 16px 6px}
+.hi img{width:58px;height:58px;border-radius:50%;border:2px solid var(--cyan);box-shadow:0 0 18px rgba(5,218,232,.4);flex:none;object-fit:cover}
+.hi h3{font-size:26px}
+.hi p{margin:2px 0 0;color:var(--soft);font-size:15px}
+.hi .n{color:var(--amber);font-weight:700}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 16px 6px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;min-height:40px;padding:0 15px;border-radius:999px;border:1px solid var(--line);background:rgba(10,16,64,.8);color:var(--soft);font:600 14px Inter,sans-serif;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--night);border-color:var(--ink)}
+/* publicaciones */
+.post{position:relative;margin:14px 12px;border-radius:22px;background:var(--panel);border:1px solid var(--line);overflow:hidden;box-shadow:0 14px 40px rgba(0,0,0,.35)}
+.post.listo{border-color:rgba(16,185,129,.55)}
+.ph{display:flex;align-items:center;gap:10px;padding:12px 14px}
+.av{width:36px;height:36px;border-radius:50%;flex:none;object-fit:cover;background:var(--blue);padding:2px;background:conic-gradient(var(--pink),var(--cyan),var(--blue),var(--pink))}
 .ph b{display:block;font-size:14px}
 .ph small{color:var(--soft);font-size:12px}
-.badge{margin-left:auto;background:var(--mist);color:var(--deep);font:600 12px Inter,sans-serif;padding:3px 10px;border-radius:10px;white-space:nowrap}
-.media video,.media iframe{display:block;width:100%;aspect-ratio:9/16;max-height:640px;border:0;background:#000;object-fit:contain}
-.media img{display:block;width:100%;height:auto;background:var(--mist)}
+.badge{margin-left:auto;font:600 12px Inter,sans-serif;padding:4px 11px;border-radius:999px;white-space:nowrap;color:var(--cyan);background:rgba(5,218,232,.1);border:1px solid rgba(5,218,232,.3)}
+.media{background:#000}
+.media video,.media iframe{display:block;width:100%;aspect-ratio:9/16;max-height:70dvh;border:0;background:#000;object-fit:contain}
+.media img{display:block;width:100%;height:auto}
 .car{position:relative}
 .track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
 .track::-webkit-scrollbar{display:none}
-.track img{flex:0 0 100%;width:100%;scroll-snap-align:start;min-width:0}
-.cnt{position:absolute;top:10px;right:10px;background:rgba(0,0,0,.6);color:#fff;font-size:12px;padding:2px 8px;border-radius:10px}
-.nav{position:absolute;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.85);color:#111;font-size:20px;cursor:pointer}
+.track img{flex:0 0 100%;width:100%;scroll-snap-align:start}
+.cnt{position:absolute;top:10px;right:10px;background:rgba(0,2,40,.7);color:#fff;font-size:12px;padding:3px 9px;border-radius:999px}
+.nav{position:absolute;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:50%;border:0;background:rgba(248,250,252,.9);color:var(--night);font-size:22px;cursor:pointer}
 .nav.l{left:8px}.nav.r{right:8px}
-.dots{display:flex;justify-content:center;gap:5px;padding:8px 0 0}
-.dots i{width:6px;height:6px;border-radius:50%;background:var(--line)}
-.dots i.on{background:var(--deep)}
-.doc{margin:0 14px;border-radius:16px;padding:18px;color:#fff}
-.doc.Pauta{background:#a16207}.doc.Presupuesto{background:#7c2d12}.doc[class*="Propuesta"]{background:#9f1239}.doc.Reporte{background:#5b21b6}.doc.Copy{background:#1e3a8a}
-.doc small{font-weight:600;opacity:.85;text-transform:none}
-.doc h4{font:700 22px/1.15 "Space Grotesk",sans-serif;margin:6px 0 10px}
-.doc p{margin:0;white-space:pre-wrap;font-size:15px;line-height:1.45}
-.pdf{display:inline-flex;align-items:center;min-height:44px;margin:10px 14px 0;padding:0 16px;border-radius:12px;background:var(--mist);color:var(--deep);font-weight:600;text-decoration:none}
-.cap{padding:10px 14px 0;font-size:15px;white-space:pre-wrap}
+.dots{display:flex;justify-content:center;gap:6px;padding:10px 0 0}
+.dots i{width:6px;height:6px;border-radius:50%;background:var(--line);transition:width .2s}
+.dots i.on{width:18px;border-radius:3px;background:var(--cyan)}
+.doc{margin:2px 14px 0;border-radius:18px;padding:20px 18px;position:relative;overflow:hidden;background:linear-gradient(140deg,var(--c1),var(--c2))}
+.doc::after{content:"";position:absolute;right:-30px;top:-30px;width:130px;height:150px;opacity:.18;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 64'%3E%3Cpath d='M28 1l27 15.5v31L28 63 1 47.5v-31z' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E") center/contain no-repeat}
+.doc{--c1:#1A73E8;--c2:#01557A}
+.doc.Pauta{--c1:#01557A;--c2:#05a3ad}.doc.Presupuesto{--c1:#3b1d6e;--c2:#1A73E8}.doc[class*="Propuesta"]{--c1:#b0164a;--c2:#3b1d6e}.doc.Reporte{--c1:#1A73E8;--c2:#3b1d6e}
+.doc small{font-weight:600;opacity:.85}
+.doc h4{font:700 23px/1.15 Outfit,sans-serif;margin:6px 0 10px}
+.doc p{margin:0;white-space:pre-wrap;font-size:15px;line-height:1.5}
+.pdf{display:inline-flex;align-items:center;min-height:44px;margin:12px 14px 0;padding:0 16px;border-radius:12px;background:rgba(5,218,232,.1);color:var(--cyan);font-weight:600;text-decoration:none;border:1px solid rgba(5,218,232,.3)}
+.cap{padding:12px 14px 0;font-size:15px;white-space:pre-wrap}
 .cap b{margin-right:6px}
-.t{padding:10px 14px 0;font:700 17px/1.2 "Space Grotesk",sans-serif}
-.dec{padding:10px 14px 14px}
-.ask{font-weight:600;margin:4px 0 8px}
+.t{padding:12px 14px 0;font:700 18px/1.2 Outfit,sans-serif}
+.dec{padding:12px 14px 16px}
+.ask{font:600 16px/1.3 Outfit,sans-serif;margin:2px 0 10px}
 .row{display:flex;gap:10px}
-.row button,.go{flex:1;min-height:48px;border-radius:14px;font:600 16px Inter,sans-serif;cursor:pointer;border:2px solid transparent}
-.ok,.go{background:var(--green);color:#04140b}
-.no{background:var(--card);color:var(--ink);border-color:var(--line)!important}
-.link{background:none;border:0;padding:8px 0;color:var(--deep);font:500 14px Inter,sans-serif;cursor:pointer;min-height:44px;text-decoration:underline}
-button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--deep);outline-offset:2px}
-textarea,input{width:100%;font:16px/1.4 Inter,sans-serif;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
-textarea{min-height:76px;margin-top:10px}
-.pin{padding:28px 18px}
-.pin h3{font-size:24px;margin-bottom:6px}
-.pin input{font-size:28px;letter-spacing:.4em;text-align:center;margin:14px 0}
-.go{width:100%}
-.err{color:var(--bad);font-weight:600;margin:10px 0 0}
-.bad{padding:40px 20px;text-align:center}
-.state{border-radius:12px;padding:12px;font-weight:600}
-.state.Aprobado{background:var(--mist);color:var(--deep)}
-.state.Cambios{background:var(--warnbg);color:var(--warn)}
-.state small{display:block;font-weight:400;color:var(--soft);margin-top:4px}
-.empty{color:var(--soft);text-align:center;padding:30px 0}
-.pf{font-size:12px;color:var(--soft);text-align:center;padding:6px 14px 16px}
-.pin label{display:block;text-align:left;margin:12px 0 4px;font-size:14px;color:var(--soft)}
-.pin input#u,.pin input#p{letter-spacing:normal;font-size:17px;text-align:left;margin:0}
-.pin .help{font-size:13px;color:var(--soft);margin-top:14px}
-.go:disabled{opacity:.6}
-.minis{display:grid;gap:10px;padding:0 12px 12px}
-.mini{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
-.mini small{display:block;color:var(--soft);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
-.mini b{display:block;font-family:"Space Grotesk",sans-serif;font-size:18px;margin:2px 0 4px;color:var(--ink)}
-.mini p{margin:0 0 8px;font-size:15px;color:var(--soft);white-space:pre-line}
-.mini .st{display:inline-block;font-size:13px;background:var(--mist);border-radius:12px;padding:2px 10px}
-
-.pin .link{background:none;border:0;padding:0;color:var(--deep);font-weight:600;font-size:inherit;font-family:Inter,sans-serif;text-decoration:underline;cursor:pointer;min-height:auto}
-.pin.reg input{letter-spacing:normal;font-size:17px;text-align:left;margin:0}
-.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.row button{flex:1}
+.state{border-radius:14px;padding:12px 14px;font-weight:600;display:flex;flex-direction:column}
+.state.Aprobado{background:rgba(16,185,129,.12);color:#6ee7b7;border:1px solid rgba(16,185,129,.4)}
+.state.Cambios{background:rgba(245,158,11,.12);color:#fcd34d;border:1px solid rgba(245,158,11,.4)}
+.state small{font-weight:400;color:var(--soft);margin-top:4px}
+.empty{color:var(--soft);text-align:center;padding:36px 16px}
+.pf{text-align:center;padding:8px 14px 30px}
+.minis{display:grid;gap:12px;padding:6px 12px 12px}
+.mini{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;position:relative;overflow:hidden}
+.mini::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--cyan)}
+.mini.ar::before{background:var(--pink)}
+.mini small{display:block;color:var(--soft);font-size:12px}
+.mini b{display:block;font:700 18px/1.2 Outfit,sans-serif;margin-top:4px}
+.mini p{margin:6px 0 0;color:var(--soft);font-size:14px}
+.st{display:inline-block;margin-top:10px;font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;background:rgba(26,115,232,.18);color:#9cc3ff}
+/* chispas al aprobar */
+.spark{position:fixed;width:8px;height:8px;border-radius:2px;pointer-events:none;z-index:50;animation:chispa .9s cubic-bezier(.2,.7,.3,1) forwards}
+@keyframes chispa{to{transform:translate(var(--dx),var(--dy)) rotate(var(--rot));opacity:0}}
+/* recorrido guiado */
+.tour{position:fixed;inset:0;z-index:40;pointer-events:none}
+.tour .hole{position:fixed;border-radius:18px;box-shadow:0 0 0 9999px rgba(0,2,40,.78),0 0 0 2px var(--cyan),0 0 30px rgba(5,218,232,.6);transition:all .45s cubic-bezier(.3,.7,.2,1);pointer-events:none}
+.tour .hole.none{box-shadow:0 0 0 9999px rgba(0,2,40,.82)}
+.coach{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(520px,calc(100% - 24px));display:flex;align-items:flex-end;gap:4px;pointer-events:auto;transition:top .4s,bottom .4s}
+.coach.arriba{bottom:auto;top:76px}
+.coach img{width:104px;height:auto;flex:none;filter:drop-shadow(0 8px 20px rgba(0,0,0,.5));margin-bottom:-2px}
+.bubble{flex:1;position:relative;background:var(--ink);color:var(--night);border-radius:22px 22px 22px 6px;padding:16px 16px 12px;box-shadow:0 18px 50px rgba(0,0,0,.5)}
+.bubble h4{font:700 19px/1.2 Outfit,sans-serif;margin:0 0 6px}
+.bubble p{margin:0;font-size:15px;line-height:1.45;color:#25305c}
+.bubble .pie{display:flex;align-items:center;gap:8px;margin-top:12px}
+.bubble .paso{font-size:12px;color:#5b668f;margin-right:auto}
+.bubble button{min-height:42px;border-radius:12px;font:600 15px Inter,sans-serif;cursor:pointer;padding:0 14px;border:0}
+.bubble .sig{background:var(--blue);color:#fff}
+.bubble .ant{background:transparent;color:#25305c;border:1px solid #cdd3ea}
+.bubble .omitir{background:none;color:#5b668f;text-decoration:underline;padding:0 4px}
+.bubble.cambia{animation:aparece .35s ease}
+@keyframes aparece{from{opacity:0;transform:translateY(8px)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition:none!important}
+  .halo svg path{stroke-dashoffset:0}.halo img{opacity:1;transform:none}}
 
 body{max-width:560px;margin:0 auto}
 </style></head>
@@ -99,12 +156,15 @@ const server = {
   registrar: datos => llamar(Object.assign({ accion: 'registrar' }, datos))
 };
 const KEY = 'qc-portal-v2';
+const AVATAR = 'emma.webp', CARA = 'emma-face.webp';
 const store = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch(e) { return {}; } };
 const save = s => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch(e) {} };
 const esc = s => String(s ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-/* Portal de clientes QueClickeo v2 · un solo link, usuario y contraseña, feed tipo red social.
-   Necesita: server (entrar, datos, responder), store/save (localStorage) y esc. */
+/* Portal de clientes QueClickeo v3 · un solo link, usuario y contraseña, feed tipo red social,
+   identidad visual de QueClickeo y recorrido guiado con el avatar de Emmanuel.
+   Necesita: server (entrar, datos, responder, registrar), store/save (localStorage), esc y AVATAR/CARA (rutas de imagen). */
 function Portal(root) {
+  root.style.position = 'relative';
   let D = null, vista = 'pend', err = '', aviso = '';
   const abiertos = {};
   const sesion = () => store().s || '';
@@ -112,10 +172,14 @@ function Portal(root) {
   const DOCS = ['Pauta', 'Presupuesto', 'Propuesta comercial'];
   const PREG = { Video:'¿Aprobás este video?', Imagen:'¿Aprobás esta imagen?', Carrusel:'¿Aprobás este carrusel?', Copy:'¿Aprobás este texto?',
     Reporte:'¿Lo viste y está todo claro?', Pauta:'¿Aprobás esta pauta?', Presupuesto:'¿Aprobás este presupuesto?', 'Propuesta comercial':'¿Aceptás esta propuesta?' };
-  const bar = extra => `<div class="bar"><span class="logo">QueClickeo</span>${extra || ''}</div>`;
+  const bar = extra => `<div class="bar"><span class="logo">QueClickeo<i aria-hidden="true"></i></span>${extra || ''}</div>`;
+  const HALO = `<svg viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="hg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#05DAE8"/><stop offset=".55" stop-color="#1A73E8"/><stop offset="1" stop-color="#FF2A6D"/></linearGradient></defs>
+    <path d="M100 8l80 46v92l-80 46-80-46V54z" fill="rgba(26,115,232,.10)" stroke="url(#hg)" stroke-width="3" stroke-linejoin="round"/></svg>`;
+  const heroe = (titulo, bajada) => `<div class="hero"><div class="halo">${HALO}<img src="${esc(AVATAR)}" alt="Emmanuel, de QueClickeo" width="424" height="474"></div>
+    <h1>${titulo}</h1><p>${bajada}</p></div>`;
 
   function login(usuario) {
-    root.innerHTML = `<div class="qp">${bar()}
+    root.innerHTML = `<div class="qp">${bar()}${heroe('Tu trabajo, listo para que decidas', 'Mirá lo que preparé para tu negocio y aprobalo con un toque, desde el celular.')}
       <form class="pin" autocomplete="on"><h3>Entrá a tu portal</h3>
       <label for="u">Usuario</label><input id="u" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" value="${esc(usuario || '')}">
       <label for="p">Contraseña</label><input id="p" name="password" type="password" autocomplete="current-password">
@@ -127,7 +191,7 @@ function Portal(root) {
       ev.preventDefault();
       const b = f.querySelector('.go'); b.disabled = true; b.textContent = 'Entrando…';
       server.entrar(u.value.trim(), p.value)
-        .then(r => { guardarSesion(r.sesion); D = r.datos; err = ''; vista = 'pend'; draw(); })
+        .then(r => { guardarSesion(r.sesion); D = r.datos; err = ''; vista = 'pend'; draw(); if (!store().tour) setTimeout(() => recorrido(0), 500); })
         .catch(e => { e = String(e);
           err = e === 'bloqueado' ? 'Demasiados intentos. Probá de nuevo en 15 minutos.'
             : e === 'credenciales' ? 'El usuario o la contraseña no coinciden.'
@@ -147,7 +211,7 @@ function Portal(root) {
   function registro(valores, listo) {
     const v = valores || { pais: 'Argentina' };
     if (listo) {
-      root.innerHTML = `<div class="qp">${bar()}<div class="pin"><h3>¡Listo, ${esc(v.nombres)}!</h3>
+      root.innerHTML = `<div class="qp">${bar()}${heroe('¡Bienvenido a QueClickeo!', 'Ya casi está.')}<div class="pin"><h3>¡Listo, ${esc(v.nombres)}!</h3>
         <p>Tu cuenta quedó creada. QueClickeo la revisa y te avisa cuando puedas entrar con tu usuario <b>${esc(v.usuario)}</b>.</p>
         <button class="go" type="button" id="volver">Volver a entrar</button></div></div>`;
       root.querySelector('#volver').onclick = () => { err = ''; login(v.usuario); };
@@ -155,7 +219,7 @@ function Portal(root) {
     }
     root.innerHTML = `<div class="qp">${bar()}
       <form class="pin reg" autocomplete="on" novalidate><h3>Crear mi cuenta</h3>
-      <p class="help">Completá tus datos. QueClickeo revisa cada cuenta antes de darle acceso.</p>
+      <p class="help top">Completá tus datos. QueClickeo revisa cada cuenta antes de darle acceso.</p>
       ${CAMPOS.map(([k, t, ac, ty]) => `<label for="r-${k}">${esc(t)}</label><input id="r-${k}" name="${k}" type="${ty}" autocomplete="${ac}"${k === 'usuario' || k === 'email' ? ' autocapitalize="none" spellcheck="false"' : ''} value="${ty === 'password' ? '' : esc(v[k] || '')}">`).join('')}
       <div class="hp" aria-hidden="true"><label for="r-web">No completar</label><input id="r-web" name="web" tabindex="-1" autocomplete="off"></div>
       <button class="go" type="submit">Crear mi cuenta</button>${err ? `<p class="err" role="alert">${esc(err)}</p>` : ''}
@@ -217,7 +281,7 @@ function Portal(root) {
          ${ed ? `<textarea data-c="${esc(e.id)}" aria-label="Comentario" placeholder="${ed === 'cambios' ? 'Contanos qué cambiarías' : 'Tu comentario, si querés'}">${esc(e.comentario)}</textarea>` : ''}
          ${ed === 'cambios' ? `<div class="row" style="margin-top:10px"><button class="ok" type="button" data-enviar="${esc(e.id)}">Enviar cambios</button></div>`
            : ed ? '' : `<button class="link" type="button" data-nota="${esc(e.id)}">Agregar un comentario (opcional)</button>`}`;
-    return `<article class="post"><div class="ph"><span class="av">QC</span><div><b>QueClickeo</b><small>${esc([e.fecha, e.de].filter(Boolean).join(' · '))}</small></div><span class="badge">${esc(e.tipo)}</span></div>
+    return `<article class="post${hecho ? ' listo' : ''}" data-id="${esc(e.id)}"><div class="ph"><img class="av" src="${esc(CARA)}" alt="" width="36" height="36"><div><b>QueClickeo</b><small>${esc([e.fecha, e.de].filter(Boolean).join(' · '))}</small></div><span class="badge">${esc(e.tipo)}</span></div>
       ${cuerpo(e)}<div class="dec">${dec}</div></article>`;
   }
 
@@ -229,8 +293,8 @@ function Portal(root) {
     const pend = E.filter(e => e.estado === 'Pendiente'), hechos = E.filter(e => e.estado !== 'Pendiente');
     const lista = vista === 'pend' ? pend.concat(hechos.filter(e => abiertos[e.id])) : vista === 'hechos' ? hechos.filter(e => !abiertos[e.id]) : E;
     const nombre = D.nombre.split(' ')[0];
-    root.innerHTML = `<div class="qp">${bar(`<span class="who">${esc(D.nombre)}</span>`)}
-      <div class="hi"><h3>Hola, ${esc(nombre)}</h3><p>${aviso ? esc(aviso) : pend.length ? (pend.length === 1 ? 'Tenés 1 cosa para decidir.' : `Tenés ${pend.length} cosas para decidir.`) : 'Está todo respondido. ¡Gracias!'}</p></div>
+    root.innerHTML = `<div class="qp">${bar(`<span class="who">${esc(D.nombre)}<button class="help-btn" type="button" data-tour aria-label="Ver el recorrido del portal">?</button></span>`)}
+      <div class="hi"><img src="${esc(CARA)}" alt="" width="58" height="58"><div><h3>Hola, ${esc(nombre)}</h3><p>${aviso ? esc(aviso) : pend.length ? (pend.length === 1 ? 'Tenés <span class="n">1</span> cosa para decidir.' : `Tenés <span class="n">${pend.length}</span> cosas para decidir.`) : 'Está todo respondido. ¡Gracias!'}</p></div></div>
       <div class="chips" role="group" aria-label="Filtro">
         <button type="button" data-v="pend" aria-pressed="${vista === 'pend'}">Para decidir (${pend.length})</button>
         <button type="button" data-v="hechos" aria-pressed="${vista === 'hechos'}">Respondido (${hechos.length})</button>
@@ -262,13 +326,85 @@ function Portal(root) {
     const d = b.dataset;
     if (d.mv) { const tr = b.closest('[data-car]').querySelector('.track'); tr.scrollBy({ left: tr.clientWidth * +d.mv, behavior: 'smooth' }); }
     else if (d.v) { vista = d.v; draw(); }
-    else if (d.ok) responder(d.ok, 'Aprobado');
+    else if (d.ok) { chispas(b); responder(d.ok, 'Aprobado'); }
     else if (d.no) { abiertos[d.no] = 'cambios'; draw(); }
     else if (d.enviar) responder(d.enviar, 'Cambios');
     else if (d.nota) { abiertos[d.nota] = 'nota'; draw(); }
     else if (d.cambiar) { abiertos[d.cambiar] = 'nota'; vista = 'pend'; draw(); }
-    else if ('salir' in d) { guardarSesion(null); D = null; err = ''; login(); }
+    else if ('salir' in d) { guardarSesion(null); D = null; err = ''; cerrarTour(); login(); }
+    else if ('tour' in d) recorrido(0);
   });
+
+  /* Chispas con los colores de la marca cuando el cliente aprueba */
+  function chispas(b) {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const r = b.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    const col = ['#05DAE8', '#1A73E8', '#FF2A6D', '#F59E0B', '#F8FAFC'];
+    for (let i = 0; i < 26; i++) {
+      const s = document.createElement('i'), a = Math.random() * Math.PI * 2, v = 50 + Math.random() * 90;
+      s.className = 'spark';
+      s.style.cssText = `left:${cx}px;top:${cy}px;background:${col[i % col.length]};--dx:${Math.cos(a) * v}px;--dy:${Math.sin(a) * v - 40}px;--rot:${Math.random() * 540}deg`;
+      document.body.appendChild(s); setTimeout(() => s.remove(), 1000);
+    }
+  }
+
+  /* Recorrido guiado: Emmanuel le explica el portal al cliente */
+  const PASOS = [
+    { t: '¡Hola! Soy Emmanuel', p: 'Te muestro en un minuto cómo funciona tu portal. Acá vas a encontrar todo lo que preparo para tu negocio.' },
+    { sel: '.chips', t: 'Lo que espera tu respuesta', p: 'En «Para decidir» está lo pendiente. Cuando respondés algo, pasa a «Respondido».' },
+    { sel: '.post', t: 'Como en tus redes', p: 'Videos, imágenes, carruseles, textos, pautas, presupuestos y reportes. Miralos tranquilo, como si ya estuvieran publicados.' },
+    { sel: '.post .row', t: 'Decidís con un toque', p: '«Aprobar» si está todo bien. «Pedir cambios» si querés algo distinto, y me contás qué.' },
+    { sel: '.post [data-nota]', t: 'Tu comentario me llega al instante', p: 'Aunque apruebes, podés dejarme una nota. Queda guardada junto a tu respuesta.' },
+    { sel: '[data-v="trabajo"]', t: 'En qué estamos trabajando', p: 'En «Proyectos» ves los proyectos que llevamos adelante juntos.' },
+    { sel: '.help-btn', t: '¡Eso es todo!', p: 'Si querés ver este recorrido otra vez, tocá el signo de pregunta. Gracias por confiar en QueClickeo.' }
+  ];
+  let capa = null;
+  function cerrarTour(visto) {
+    if (capa) { capa.remove(); capa = null; }
+    if (visto) { const x = store(); x.tour = 1; save(x); }
+  }
+  function recorrido(i) {
+    if (vista !== 'pend' && i === 0) { vista = 'pend'; draw(); }
+    const pasos = PASOS.filter(p => !p.sel || root.querySelector(p.sel));
+    if (i >= pasos.length) { cerrarTour(true); return; }
+    const p = pasos[i], el = p.sel ? root.querySelector(p.sel) : null;
+    if (!capa) {
+      capa = document.createElement('div'); capa.className = 'tour'; capa.setAttribute('role', 'dialog'); capa.setAttribute('aria-modal', 'true'); capa.setAttribute('aria-label', 'Recorrido del portal');
+      capa.innerHTML = `<div class="hole"></div><div class="coach"><img src="${esc(AVATAR)}" alt=""><div class="bubble" aria-live="polite"></div></div>`;
+      capa.addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return;
+        if (b.dataset.sig !== undefined) recorrido(+b.dataset.sig); else if (b.dataset.ant !== undefined) recorrido(+b.dataset.ant); else cerrarTour(true); });
+      capa.addEventListener('keydown', ev => { if (ev.key === 'Escape') cerrarTour(true); });
+      root.appendChild(capa);
+    }
+    const ultimo = i === pasos.length - 1, bub = capa.querySelector('.bubble');
+    bub.classList.remove('cambia'); void bub.offsetWidth; bub.classList.add('cambia');
+    bub.innerHTML = `<h4>${esc(p.t)}</h4><p>${esc(p.p)}</p><div class="pie"><span class="paso">${i + 1} de ${pasos.length}</span>
+      ${ultimo ? '' : '<button class="omitir" type="button" data-fin>Saltar</button>'}${i ? `<button class="ant" type="button" data-ant="${i - 1}">Atrás</button>` : ''}
+      <button class="sig" type="button" ${ultimo ? 'data-fin' : `data-sig="${i + 1}"`}>${ultimo ? 'Empezar' : i ? 'Siguiente' : 'Mostrame'}</button></div>`;
+    const sc = root.closest('.phone');
+    if (el) el.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    setTimeout(() => ubicar(el, sc), el ? 420 : 0);
+    setTimeout(() => capa && capa.querySelector('.sig').focus({ preventScroll: true }), 60);
+  }
+  function ubicar(el, sc) {
+    if (!capa) return;
+    const hole = capa.querySelector('.hole'), coach = capa.querySelector('.coach');
+    const R = root.getBoundingClientRect(), viewTop = sc ? sc.scrollTop : Math.max(0, -R.top), viewH = sc ? sc.clientHeight : innerHeight;
+    Object.assign(capa.style, { position: 'absolute', inset: '0', height: root.scrollHeight + 'px' });
+    hole.style.position = coach.style.position = 'absolute';
+    coach.style.transform = 'none'; coach.style.bottom = 'auto';
+    const w = Math.min(520, root.clientWidth - 24); coach.style.width = w + 'px'; coach.style.left = (root.clientWidth - w) / 2 + 'px';
+    const ch = coach.offsetHeight;
+    if (!el) {
+      hole.className = 'hole none'; Object.assign(hole.style, { left: '50%', top: viewTop + viewH / 2 + 'px', width: '0px', height: '0px' });
+      coach.style.top = viewTop + Math.max(70, (viewH - ch) / 2) + 'px'; return;
+    }
+    const r = el.getBoundingClientRect(), pad = 6;
+    const top = r.top - R.top - pad, left = r.left - R.left - pad, h = Math.min(r.height + pad * 2, viewH * .55);
+    hole.className = 'hole'; Object.assign(hole.style, { left: left + 'px', top: top + 'px', width: r.width + pad * 2 + 'px', height: h + 'px' });
+    const abajo = top + h + 12, arriba = top - ch - 12;
+    coach.style.top = (abajo + ch <= viewTop + viewH || arriba < viewTop ? abajo : arriba) + 'px';
+  }
 
   if (sesion()) {
     root.innerHTML = `<div class="qp">${bar()}<p class="empty">Cargando…</p></div>`;
