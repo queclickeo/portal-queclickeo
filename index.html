@@ -333,6 +333,12 @@ body:has(.panel){max-width:1100px !important}
 .contenido .hija small,.contenido .vacio,.contenido .cargando{color:var(--soft)}
 .hoja-pie.uno{grid-template-columns:1fr}
 .hoja-pie a.otro{display:flex;align-items:center;justify-content:center;text-decoration:none}
+.ver-pass{position:relative;display:flex}
+.ver-pass input{flex:1;padding-right:86px}
+.ver-pass .ojo{position:absolute;right:6px;top:50%;transform:translateY(-50%);min-height:36px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:rgba(0,2,40,.5);color:var(--soft);font:500 13px Inter,sans-serif;cursor:pointer}
+.ver-pass .ojo:focus-visible{outline:2px solid var(--blue,#3b82f6);outline-offset:2px}
+.mas{display:flex;justify-content:center;padding:18px 0 6px;grid-column:1/-1}
+.nota-c{margin:14px 0 0;font-size:13px;color:var(--soft)}
 
 body{max-width:560px;margin:0 auto}
 </style></head>
@@ -351,7 +357,8 @@ const server = {
   nota: (sesion, id) => llamar({ accion: 'nota', sesion, id }),
   crear: (sesion, datos) => llamar({ accion: 'crear', sesion, datos }),
   adjuntar: (sesion, id, nombre, tipo, b64) => llamar({ accion: 'adjuntar', sesion, id, nombre, tipo, b64 }),
-  completar: (sesion, id, hecho) => llamar({ accion: 'completar', sesion, id, hecho })
+  completar: (sesion, id, hecho) => llamar({ accion: 'completar', sesion, id, hecho }),
+  cambiarClave: (sesion, actual, nueva) => llamar({ accion: 'cambiarClave', sesion, actual, nueva })
 };
 const KEY = 'qc-portal-v2';
 const AVATAR = 'emma.webp', CARA = 'emma-face.webp';
@@ -377,15 +384,31 @@ function Portal(root) {
   const halo = cls => `<div class="halo ${cls || ''}">${HALO}<img src="${esc(AVATAR)}" alt="" width="424" height="474"></div>`;
   const portada = () => `<div class="portada"><span class="logo big" role="img" aria-label="QueClickeo"><b>Que</b><em>Clickeo</em><i aria-hidden="true"></i></span></div>`;
 
+  function verPass(btn, input) {
+    const ver = input.type === 'password'; input.type = ver ? 'text' : 'password';
+    btn.textContent = ver ? 'Ocultar' : 'Mostrar'; btn.setAttribute('aria-pressed', String(ver)); input.focus();
+  }
+  /* Carga de a poco: muestra un tramo y suma el siguiente al acercarse al final */
+  let vigia = null;
+  function vigilar(cont, alFinal) {
+    if (vigia) { vigia.disconnect(); vigia = null; }
+    const m = cont.querySelector('.mas'); if (!m) return;
+    if ('IntersectionObserver' in window) { vigia = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { vigia.disconnect(); vigia = null; alFinal(); } }, { rootMargin: '600px 0px' }); vigia.observe(m); }
+  }
+  const masBtn = (cuantos, total, que) => cuantos < total ? `<div class="mas"><button type="button" class="link" data-mas="${que}">Ver más (${cuantos} de ${total})</button></div>` : '';
+  const PASO_FEED = 8, PASO_PANEL = 40;
+  let tramoFeed = PASO_FEED, tramoPanel = PASO_PANEL;
+
   function login(usuario) {
     root.innerHTML = `<div class="qp entrada">${portada()}
       <form class="pin" autocomplete="on"><h3>Entrar</h3>
       <label for="u">Usuario</label><input id="u" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" value="${esc(usuario || '')}">
-      <label for="p">Contraseña</label><input id="p" name="password" type="password" autocomplete="current-password">
+      <label for="p">Contraseña</label><div class="ver-pass"><input id="p" name="password" type="password" autocomplete="current-password"><button type="button" class="ojo" data-ojo aria-pressed="false">Mostrar</button></div>
       <button class="go" type="submit">Entrar</button>${err ? `<p class="err" role="alert">${esc(err)}</p>` : ''}
       <button type="button" class="otro" id="crear">Crear mi cuenta</button></form></div>`;
     const f = root.querySelector('form'), u = f.querySelector('#u'), p = f.querySelector('#p');
     f.querySelector('#crear').onclick = () => { err = ''; registro(); };
+    f.querySelector('[data-ojo]').onclick = ev => verPass(ev.currentTarget, p);
     f.onsubmit = ev => {
       ev.preventDefault();
       const b = f.querySelector('.go'); b.disabled = true; b.textContent = 'Entrando…';
@@ -501,8 +524,9 @@ function Portal(root) {
         <button type="button" data-v="todo" aria-pressed="${vista === 'todo'}">Todo (${E.length})</button>
         ${P.length + A.length ? `<button type="button" data-v="trabajo" aria-pressed="${vista === 'trabajo'}">Proyectos (${P.length + A.length})</button>` : ''}</div>
       ${vista === 'trabajo' ? `<div class="minis">${P.map(x => tarjeta(x, 'pr')).join('')}${A.map(x => tarjeta(x, 'ar')).join('')}</div>`
-        : lista.length ? lista.map(post).join('') : `<p class="empty">${vista === 'pend' ? 'No hay nada para decidir.' : 'Todavía no hay nada acá.'}</p>`}
-      <div class="pf"><button class="link" type="button" data-salir>Salir en este teléfono</button></div></div>`;
+        : lista.length ? lista.slice(0, tramoFeed).map(post).join('') + masBtn(Math.min(tramoFeed, lista.length), lista.length, 'feed') : `<p class="empty">${vista === 'pend' ? 'No hay nada para decidir.' : 'Todavía no hay nada acá.'}</p>`}
+      <div class="pf"><button class="link" type="button" data-clave>Cambiar contraseña</button> · <button class="link" type="button" data-salir>Salir en este teléfono</button></div></div>`;
+    vigilar(root.querySelector('.qp'), () => { tramoFeed += PASO_FEED; const y = scrollY; draw(); scrollTo(0, y); });
     root.querySelectorAll('[data-car]').forEach(c => {
       const tr = c.querySelector('.track'), n = tr.children.length, dots = c.nextElementSibling.children;
       tr.addEventListener('scroll', () => { const i = Math.round(tr.scrollLeft / tr.clientWidth); c.querySelector('.cnt').textContent = `${i + 1}/${n}`; [...dots].forEach((d, k) => d.className = k === i ? 'on' : ''); }, { passive: true });
@@ -525,7 +549,7 @@ function Portal(root) {
     const b = ev.target.closest('button'); if (!b || !D) return;
     const d = b.dataset;
     if (d.mv) { const tr = b.closest('[data-car]').querySelector('.track'); tr.scrollBy({ left: tr.clientWidth * +d.mv, behavior: 'smooth' }); }
-    else if (d.v) { vista = d.v; draw(); }
+    else if (d.v) { vista = d.v; tramoFeed = PASO_FEED; draw(); }
     else if (d.ok) { chispas(b); responder(d.ok, 'Aprobado'); }
     else if (d.no) { abiertos[d.no] = 'cambios'; draw(); }
     else if (d.enviar) responder(d.enviar, 'Cambios');
@@ -533,6 +557,8 @@ function Portal(root) {
     else if (d.cambiar) { abiertos[d.cambiar] = 'nota'; vista = 'pend'; draw(); }
     else if ('salir' in d) { guardarSesion(null); D = null; err = ''; modo = 'feed'; PD = null; hoja = null; try { localStorage.removeItem(LP); localStorage.removeItem(LD); } catch (e) {} cerrarTour(); login(); }
     else if ('tour' in d) recorrido(0);
+    else if ('clave' in d) abrirClave();
+    else if (d.mas === 'feed') { tramoFeed += PASO_FEED; const y = scrollY; draw(); scrollTo(0, y); }
   });
 
   /* Chispas con los colores de la marca cuando el cliente aprueba */
@@ -684,11 +710,12 @@ function Portal(root) {
         <button class="nuevo" type="button" data-nuevo="${tab}">Nuevo ${esc(b.uno)}</button></div>
       <div class="filtros"></div><div class="plist"></div>`}
       ${toast ? `<div class="toast" role="status">${toast}</div>` : ''}
-      <div class="pf"><button class="link" type="button" data-recargar>Actualizar desde Notion</button> · <button class="link" type="button" data-salir>Salir en este teléfono</button></div></div>`;
+      <div class="pf"><button class="link" type="button" data-recargar>Actualizar desde Notion</button> · <button class="link" type="button" data-clave>Cambiar contraseña</button> · <button class="link" type="button" data-salir>Salir en este teléfono</button></div></div>`;
     if (PD) listaPanel();
     if (hoja) dibujarHoja();
   }
-  function listaPanel() {
+  function listaPanel(seguir) {
+    if (!seguir) tramoPanel = PASO_PANEL;
     const L = PD[tab], def = filtrosDe(tab, L), f = F[tab] || {}, lista = filtrar(tab);
     const conArch = L.some(x => x.archivo);
     root.querySelector('.filtros').innerHTML = `${def.chips.length ? `<div class="chips" role="group" aria-label="Filtro principal"><button type="button" data-fc="" aria-pressed="${!f.chip}">Todos</button>${def.chips.map(c => `<button type="button" data-fc="${esc(c)}" aria-pressed="${f.chip === c}">${esc(c)}</button>`).join('')}</div>` : ''}
@@ -696,7 +723,8 @@ function Portal(root) {
       ${conArch ? `<label class="chk"><input type="checkbox" data-arch${arch ? ' checked' : ''}> Ver archivados</label>` : ''}</div>`;
     const cont = root.querySelector('.plist');
     cont.className = 'plist l-' + tab;
-    cont.innerHTML = lista.length ? lista.map(item[tab]).join('') : `<p class="empty">${q || Object.values(f).some(Boolean) ? 'Nada coincide con ese filtro.' : `Todavía no hay ${esc(base(tab).n.toLowerCase())} públicos. Creá el primero con «Nuevo ${esc(base(tab).uno)}».`}</p>`;
+    cont.innerHTML = lista.length ? lista.slice(0, tramoPanel).map(item[tab]).join('') + masBtn(Math.min(tramoPanel, lista.length), lista.length, 'panel') : `<p class="empty">${q || Object.values(f).some(Boolean) ? 'Nada coincide con ese filtro.' : `Todavía no hay ${esc(base(tab).n.toLowerCase())} públicos. Creá el primero con «Nuevo ${esc(base(tab).uno)}».`}</p>`;
+    vigilar(cont, () => { tramoPanel += PASO_PANEL; const y = scrollY; listaPanel(true); scrollTo(0, y); });
   }
   const modoBtn = () => esAdmin() ? `<span class="modo" role="group" aria-label="Vista"><button type="button" data-modo="feed" aria-pressed="${modo === 'feed'}">Feed</button><button type="button" data-modo="panel" aria-pressed="${modo === 'panel'}">Panel</button></span>` : '';
   const LP = 'qc-panel', LD = 'qc-datos';
@@ -844,6 +872,40 @@ function Portal(root) {
     f('Link', x.link ? `<a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.link.replace(/^https?:\/\//, '').slice(0, 50))}</a>` : '');
     return filas.length ? `<dl class="datos">${filas.join('')}</dl>` : '';
   }
+  function abrirClave() {
+    if (root.querySelector('.clave-capa')) return;
+    const capaC = document.createElement('div'); capaC.className = 'hoja-capa clave-capa';
+    const campoP = (id, et, ac) => `<div class="f"><label for="${id}">${et}</label><div class="ver-pass"><input id="${id}" type="password" autocomplete="${ac}" minlength="8" maxlength="100" required><button type="button" class="ojo" data-ojo="${id}" aria-pressed="false">Mostrar</button></div></div>`;
+    capaC.innerHTML = `<form class="hoja" role="dialog" aria-modal="true" aria-labelledby="c-tit" novalidate><div class="hoja-cab"><h3 id="c-tit">Cambiar contraseña</h3><button type="button" class="cerrar" data-c-cerrar aria-label="Cerrar">×</button></div>
+      <div class="hoja-cuerpo"><input type="text" name="username" autocomplete="username" value="${esc(D && D.usuario || '')}" hidden>
+      ${campoP('c-actual', 'Contraseña actual', 'current-password')}${campoP('c-nueva', 'Contraseña nueva (8 o más caracteres)', 'new-password')}${campoP('c-nueva2', 'Repetí la contraseña nueva', 'new-password')}
+      <p class="nota-c">Elegí una que te acuerdes. Al cambiarla, se cierra la sesión en los otros teléfonos.</p></div>
+      <p class="hoja-err" role="alert"></p><div class="hoja-pie"><button type="button" class="otro" data-c-cerrar>Cancelar</button><button type="submit" class="go">Guardar contraseña</button></div></form>`;
+    root.appendChild(capaC);
+    const fc = capaC.querySelector('form'), er = capaC.querySelector('.hoja-err'), g = capaC.querySelector('.go');
+    const cerrarC = () => { if (g.disabled) return; capaC.remove(); root.querySelector('[data-clave]')?.focus(); };
+    capaC.addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return;
+      if ('cCerrar' in b.dataset) cerrarC(); else if (b.dataset.ojo) verPass(b, capaC.querySelector('#' + b.dataset.ojo)); });
+    capaC.addEventListener('keydown', ev => { if (ev.key === 'Escape') cerrarC(); });
+    capaC.addEventListener('mousedown', ev => { if (ev.target === capaC) cerrarC(); });
+    fc.onsubmit = ev => {
+      ev.preventDefault();
+      const a = fc.querySelector('#c-actual').value, n = fc.querySelector('#c-nueva').value, n2 = fc.querySelector('#c-nueva2').value;
+      if (!a) { er.textContent = 'Escribí tu contraseña actual.'; fc.querySelector('#c-actual').focus(); return; }
+      if (n.length < 8) { er.textContent = 'La contraseña nueva necesita 8 caracteres o más.'; fc.querySelector('#c-nueva').focus(); return; }
+      if (n !== n2) { er.textContent = 'Las dos contraseñas nuevas no coinciden.'; fc.querySelector('#c-nueva2').focus(); return; }
+      er.textContent = ''; g.disabled = true; g.textContent = 'Guardando…';
+      server.cambiarClave(sesion(), a, n).then(r => {
+        guardarSesion(r.sesion); g.disabled = false; capaC.remove(); toast = 'Listo, ya tenés tu contraseña nueva.';
+        modo === 'panel' ? drawPanel() : (aviso = 'Listo, ya tenés tu contraseña nueva.', draw());
+        setTimeout(() => { toast = ''; aviso = ''; const t = root.querySelector('.toast'); if (t) t.remove(); }, 4000);
+      }).catch(x => { x = String(x); g.disabled = false; g.textContent = 'Guardar contraseña';
+        er.textContent = x === 'actual' ? 'La contraseña actual no coincide.' : x === 'bloqueado' ? 'Demasiados intentos. Probá de nuevo en 15 minutos.'
+          : x === 'nueva' ? 'Elegí otra contraseña nueva: de 8 a 100 caracteres y distinta de tu usuario.' : x === 'sesion' ? 'Tu sesión venció. Salí y entrá de nuevo.' : 'No se pudo guardar. Probá de nuevo en un rato.'; });
+    };
+    setTimeout(() => fc.querySelector('#c-actual').focus(), 60);
+  }
+
   function abrirLector(k, id) {
     const x = (PD[k] || []).find(y => y.id === id); if (!x) return;
     let capaL = document.createElement('div'); capaL.className = 'hoja-capa lector-capa';
@@ -868,13 +930,14 @@ function Portal(root) {
     if (d.modo) { modo = d.modo; if (modo === 'panel') { PD ? drawPanel() : cargarPanel(); } else draw(); }
     else if (d.ver) { const [k, id] = d.ver.split(':'); abrirLector(k, id); }
     else if ('recargar' in d) cargarPanel(true);
+    else if (d.mas === 'panel') { tramoPanel += PASO_PANEL; const y = scrollY; listaPanel(true); scrollTo(0, y); }
     else if (d.tab) { tab = d.tab; q = ''; drawPanel(); }
     else if (d.fc !== undefined) { F[tab] = Object.assign({}, F[tab], { chip: d.fc }); listaPanel(); }
     else if (d.nuevo) abrirHoja(d.nuevo);
     else if ('cerrar' in d) cerrarHoja();
     else if (d.meta) { tab = 'recursos'; q = ''; F.recursos = { metadatos: d.meta }; drawPanel(); }
     else if (d.hecho) {
-      const x = PD.accionables.find(y => y.id === d.hecho); x.hecho = !x.hecho; if (x.hecho) chispas(b); listaPanel(); guardarLocal(LP, PD);
+      const x = PD.accionables.find(y => y.id === d.hecho); x.hecho = !x.hecho; if (x.hecho) chispas(b); listaPanel(true); guardarLocal(LP, PD);
       server.completar(sesion(), x.id, x.hecho).catch(() => { x.hecho = !x.hecho; toast = 'No se pudo guardar el cambio. Probá de nuevo.'; drawPanel(); });
     }
     else if (d.elegir) { const [k, id] = d.elegir.split(':'); (hoja.sel[k] = hoja.sel[k] || []).push(id); const pk = b.closest('.picker'); pk.querySelector('input').value = ''; dibujarHoja(); sugerir(pk); pk.querySelector('input').focus(); }
