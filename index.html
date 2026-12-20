@@ -31,7 +31,8 @@ h1,h2,h3,h4{font-family:Outfit,Inter,sans-serif;line-height:1.08;margin:0;letter
 .otro{display:block;width:100%;min-height:48px;margin-top:12px;border-radius:14px;border:1px solid var(--line);background:transparent;color:var(--ink);font:600 16px Inter,sans-serif;cursor:pointer}
 .otro:hover{border-color:var(--cyan)}
 .who{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--soft)}
-.help-btn{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--cyan);font:700 16px Outfit,sans-serif;cursor:pointer}
+.help-btn{min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--cyan);font:600 13px Inter,sans-serif;cursor:pointer;white-space:nowrap}
+.help-btn:hover{border-color:var(--cyan)}
 .pin{position:relative;margin:20px 14px 28px;padding:22px 18px;border-radius:24px;background:linear-gradient(180deg,rgba(17,26,85,.92),rgba(10,16,64,.92));
   border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.06)}
 .pin h3{font-size:24px;margin-bottom:4px}
@@ -131,11 +132,11 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{
 @keyframes late{50%{box-shadow:0 0 0 9999px rgba(0,2,40,.8),0 0 0 2px var(--pink),0 0 40px rgba(255,42,109,.55)}}
 .tour .hole.none{box-shadow:0 0 0 9999px rgba(0,2,40,.86);animation:none}
 .coach{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(520px,calc(100% - 24px));display:flex;align-items:flex-end;gap:6px;pointer-events:auto;transition:top .4s,bottom .4s}
-.coach .halo.mini{width:96px;flex:none;margin-bottom:-4px}
-.coach .halo.mini svg path{animation-duration:1s;animation-delay:0s}
-.coach .halo.mini img{animation-delay:.35s}
+.coach .halo.chico{width:96px;flex:none;margin-bottom:-4px}
+.coach .halo.chico svg path{animation-duration:1s;animation-delay:0s}
+.coach .halo.chico img{animation-delay:.35s}
 .tour.bienvenida .coach{flex-direction:column;align-items:center;gap:0}
-.tour.bienvenida .coach .halo.mini{width:min(210px,56vw);margin:0 0 -10px}
+.tour.bienvenida .coach .halo.chico{width:min(210px,56vw);margin:0 0 -10px}
 .tour.bienvenida .bubble{text-align:center}
 .tour.bienvenida .bubble h4{font-size:24px}
 .bubble{flex:1;position:relative;width:100%;border-radius:22px 22px 22px 8px;padding:16px 16px 12px;color:var(--ink);
@@ -149,6 +150,10 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{
 .bubble button{min-height:42px;border-radius:12px;font:600 15px Inter,sans-serif;cursor:pointer;padding:0 16px;border:0}
 .bubble .sig{background:linear-gradient(135deg,var(--blue),#3d8bff);color:#fff;box-shadow:0 6px 20px rgba(26,115,232,.45)}
 .bubble .ant{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.bubble .cerrar{position:absolute;top:8px;right:8px;width:34px;min-height:34px;height:34px;padding:0;border-radius:50%;background:rgba(255,255,255,.06);color:var(--soft);font:400 22px/1 Inter,sans-serif;border:1px solid var(--line)}
+.bubble .cerrar:hover{color:#fff;border-color:var(--cyan)}
+.bubble h4{padding-right:36px}
+.tour.bienvenida .bubble h4{padding:0 36px}
 .bubble .omitir{background:none;color:var(--soft);text-decoration:underline;padding:0 4px}
 .bubble button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
 .bubble.cambia{animation:aparece .35s ease}
@@ -207,7 +212,7 @@ function Portal(root) {
       ev.preventDefault();
       const b = f.querySelector('.go'); b.disabled = true; b.textContent = 'Entrando…';
       server.entrar(u.value.trim(), p.value)
-        .then(r => { guardarSesion(r.sesion); D = r.datos; err = ''; vista = 'pend'; draw(); if (!store().tour) setTimeout(() => recorrido(0), 500); })
+        .then(r => { guardarSesion(r.sesion); D = r.datos; err = ''; vista = 'pend'; draw(); })
         .catch(e => { e = String(e);
           err = e === 'bloqueado' ? 'Demasiados intentos. Probá de nuevo en 15 minutos.'
             : e === 'credenciales' ? 'El usuario o la contraseña no coinciden.'
@@ -309,7 +314,7 @@ function Portal(root) {
     const pend = E.filter(e => e.estado === 'Pendiente'), hechos = E.filter(e => e.estado !== 'Pendiente');
     const lista = vista === 'pend' ? pend.concat(hechos.filter(e => abiertos[e.id])) : vista === 'hechos' ? hechos.filter(e => !abiertos[e.id]) : E;
     const nombre = D.nombre.split(' ')[0];
-    root.innerHTML = `<div class="qp">${bar(`<span class="who">${esc(D.nombre)}<button class="help-btn" type="button" data-tour aria-label="Ver el recorrido del portal">?</button></span>`)}
+    root.innerHTML = `<div class="qp">${bar(`<span class="who">${esc(D.nombre)}<button class="help-btn" type="button" data-tour>Ver recorrido</button></span>`)}
       <div class="hi"><img src="${esc(CARA)}" alt="" width="58" height="58"><div><h3>Hola, ${esc(nombre)}</h3><p>${aviso ? esc(aviso) : pend.length ? (pend.length === 1 ? 'Tenés <span class="n">1</span> cosa para decidir.' : `Tenés <span class="n">${pend.length}</span> cosas para decidir.`) : 'Está todo respondido. ¡Gracias!'}</p></div></div>
       <div class="chips" role="group" aria-label="Filtro">
         <button type="button" data-v="pend" aria-pressed="${vista === 'pend'}">Para decidir (${pend.length})</button>
@@ -372,7 +377,7 @@ function Portal(root) {
     { sel: '.post .row', t: 'Decidís con un toque', p: '«Aprobar» si está todo bien. «Pedir cambios» si querés algo distinto, y me contás qué.' },
     { sel: '.post [data-nota]', t: 'Tu comentario me llega al instante', p: 'Aunque apruebes, podés dejarme una nota. Queda guardada junto a tu respuesta.' },
     { sel: '[data-v="trabajo"]', t: 'En qué estamos trabajando', p: 'En «Proyectos» ves los proyectos que llevamos adelante juntos.' },
-    { sel: '.help-btn', t: '¡Eso es todo!', p: 'Si querés ver este recorrido otra vez, tocá el signo de pregunta. Gracias por confiar en QueClickeo.' }
+    { sel: '.help-btn', t: '¡Eso es todo!', p: 'Cuando quieras verlo otra vez, tocá «Ver recorrido». Gracias por confiar en QueClickeo.' }
   ];
   let capa = null;
   function cerrarTour(visto) {
@@ -386,7 +391,7 @@ function Portal(root) {
     const p = pasos[i], el = p.sel ? root.querySelector(p.sel) : null;
     if (!capa) {
       capa = document.createElement('div'); capa.className = 'tour'; capa.setAttribute('role', 'dialog'); capa.setAttribute('aria-modal', 'true'); capa.setAttribute('aria-label', 'Recorrido del portal');
-      capa.innerHTML = `<div class="hole"></div><div class="coach">${halo('mini')}<div class="bubble" aria-live="polite"></div></div>`;
+      capa.innerHTML = `<div class="hole"></div><div class="coach">${halo('chico')}<div class="bubble" aria-live="polite"></div></div>`;
       capa.addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return;
         if (b.dataset.sig !== undefined) recorrido(+b.dataset.sig); else if (b.dataset.ant !== undefined) recorrido(+b.dataset.ant); else cerrarTour(true); });
       capa.addEventListener('keydown', ev => { if (ev.key === 'Escape') cerrarTour(true); });
@@ -395,7 +400,7 @@ function Portal(root) {
     const ultimo = i === pasos.length - 1, bub = capa.querySelector('.bubble');
     capa.classList.toggle('bienvenida', !el);
     bub.classList.remove('cambia'); void bub.offsetWidth; bub.classList.add('cambia');
-    bub.innerHTML = `<h4>${esc(p.t)}</h4><p>${esc(p.p)}</p><div class="pie"><span class="paso">${i + 1} de ${pasos.length}</span>
+    bub.innerHTML = `<button class="cerrar" type="button" data-fin aria-label="Cerrar el recorrido">×</button><h4>${esc(p.t)}</h4><p>${esc(p.p)}</p><div class="pie"><span class="paso">${i + 1} de ${pasos.length}</span>
       ${ultimo ? '' : '<button class="omitir" type="button" data-fin>Saltar</button>'}${i ? `<button class="ant" type="button" data-ant="${i - 1}">Atrás</button>` : ''}
       <button class="sig" type="button" ${ultimo ? 'data-fin' : `data-sig="${i + 1}"`}>${ultimo ? 'Empezar' : i ? 'Siguiente' : 'Mostrame'}</button></div>`;
     const sc = root.closest('.phone');
