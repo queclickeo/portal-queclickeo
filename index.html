@@ -340,6 +340,30 @@ body:has(.panel){max-width:1100px !important}
 .mas{display:flex;justify-content:center;padding:18px 0 6px;grid-column:1/-1}
 .nota-c{margin:14px 0 0;font-size:13px;color:var(--soft)}
 
+/* 4.3 edición por permisos */
+.contenido button.todo{width:100%;min-height:40px;padding:6px 8px;margin:0 0 4px;border:1px solid transparent;border-radius:10px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.contenido button.todo:hover{border-color:var(--line);background:rgba(26,115,232,.08)}
+.contenido button.todo:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.contenido button.todo span:first-child{flex:none;width:20px;height:20px;margin-top:2px;border-radius:6px;border:2px solid var(--cyan);transition:background .15s}
+.contenido button.todo.ok span:first-child{background:var(--blue) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat;border-color:var(--blue)}
+.contenido button.todo.ok .tx{color:var(--soft);text-decoration:line-through}
+.contenido button.todo:disabled{opacity:.7;cursor:progress}
+.permisos{margin:0 0 12px;padding:10px 12px;border-radius:12px;background:rgba(5,218,232,.08);border:1px solid rgba(5,218,232,.35);font-size:14px}
+.editor{display:grid;gap:14px;margin-top:10px;padding-top:14px;border-top:1px solid var(--line)}
+.editor h4{margin:0 0 8px;font-size:15px}
+.editor form{display:grid;gap:10px}
+.ed-fila{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end}
+.editor select,.editor input[type=date],.editor textarea{width:100%;min-height:44px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(0,2,40,.6);color:#fff;font:15px Inter,sans-serif;box-sizing:border-box}
+.editor textarea{min-height:90px;resize:vertical}
+.ed-hecho{display:flex;align-items:center;gap:8px;min-height:44px;font-size:15px}
+.ed-hecho input{width:20px;height:20px;accent-color:var(--blue)}
+.go.chico{width:auto;margin-top:0;min-height:44px;font-size:15px;justify-self:start;padding:0 18px}
+.ed-msg{margin:0;font-size:14px;color:var(--cyan);min-height:1em}
+.ed-msg:empty{display:none}
+.mini.ed .puede{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 10px}
+.mini.ed .ver{justify-self:start}
+.post .abrir-nota{margin:10px 16px 0}
+
 body{max-width:560px;margin:0 auto}
 </style></head>
 <body><div id="app"></div>
@@ -358,7 +382,8 @@ const server = {
   crear: (sesion, datos) => llamar({ accion: 'crear', sesion, datos }),
   adjuntar: (sesion, id, nombre, tipo, b64) => llamar({ accion: 'adjuntar', sesion, id, nombre, tipo, b64 }),
   completar: (sesion, id, hecho) => llamar({ accion: 'completar', sesion, id, hecho }),
-  cambiarClave: (sesion, actual, nueva) => llamar({ accion: 'cambiarClave', sesion, actual, nueva })
+  cambiarClave: (sesion, actual, nueva) => llamar({ accion: 'cambiarClave', sesion, actual, nueva }),
+  editar: (sesion, id, cambio) => llamar({ accion: 'editar', sesion, id, cambio })
 };
 const KEY = 'qc-portal-v2';
 const AVATAR = 'emma.webp', CARA = 'emma-face.webp';
@@ -503,16 +528,24 @@ function Portal(root) {
          ${ed ? `<textarea data-c="${esc(e.id)}" aria-label="Comentario" placeholder="${ed === 'cambios' ? 'Contanos qué cambiarías' : 'Tu comentario, si querés'}">${esc(e.comentario)}</textarea>` : ''}
          ${ed === 'cambios' ? `<div class="row" style="margin-top:10px"><button class="ok" type="button" data-enviar="${esc(e.id)}">Enviar cambios</button></div>`
            : ed ? '' : `<button class="link" type="button" data-nota="${esc(e.id)}">Agregar un comentario (opcional)</button>`}`;
+    const edn = ((D && D.editables) || []).find(y => y.id === String(e.id).replace(/-/g, ''));
+    const abrir = edn ? `<button type="button" class="ver abrir-nota" data-abrir="recursos:${esc(edn.id)}">Abrir la nota</button>` : '';
     return `<article class="post${hecho ? ' listo' : ''}" data-id="${esc(e.id)}"><div class="ph"><img class="av" src="${esc(CARA)}" alt="" width="36" height="36"><div><b>QueClickeo</b><small>${esc([e.fecha, e.de].filter(Boolean).join(' · '))}</small></div><span class="badge">${esc(e.tipo)}</span></div>
-      ${cuerpo(e)}<div class="dec">${dec}</div></article>`;
+      ${cuerpo(e)}${abrir}<div class="dec">${dec}</div></article>`;
   }
 
   const tarjeta = (x, cls) => `<article class="mini ${cls}"><small>${cls === 'pr' ? 'Proyecto' : 'Área'}${x.de ? ' · ' + esc(x.de) : ''}</small><b>${esc(x.nombre)}</b>
     ${x.detalle ? `<p>${esc(x.detalle)}</p>` : ''}${x.estado ? `<span class="st">${esc(x.estado)}</span>` : ''}</article>`;
 
+  const QUE = { Checklist: 'Tildar', Escribir: 'Escribir', 'Estado y fecha': 'Estado y fecha' };
+  const tarjetaEditar = x => `<article class="mini ed"><small>${esc(NOMBRE_BASE[x.base] || 'Nota')}${x.estado ? ' · ' + esc(x.estado) : ''}</small><b>${esc(x.nombre)}</b>
+    <p class="puede">${(x.permisos || []).map(p => `<span class="tag">${esc(QUE[p] || p)}</span>`).join('')}</p>
+    <button type="button" class="ver" data-abrir="${esc(x.base)}:${esc(x.id)}">Abrir la nota</button></article>`;
+
   function draw() {
     if (modo === 'panel') return drawPanel();
-    const E = D.entregas, P = D.proyectos || [], A = D.areas || [];
+    const E = D.entregas, P = D.proyectos || [], A = D.areas || [], ED = D.editables || [];
+    if (vista === 'editar' && !ED.length) vista = 'pend';
     const pend = E.filter(e => e.estado === 'Pendiente'), hechos = E.filter(e => e.estado !== 'Pendiente');
     const lista = vista === 'pend' ? pend.concat(hechos.filter(e => abiertos[e.id])) : vista === 'hechos' ? hechos.filter(e => !abiertos[e.id]) : E;
     const nombre = D.nombre.split(' ')[0];
@@ -522,8 +555,10 @@ function Portal(root) {
         <button type="button" data-v="pend" aria-pressed="${vista === 'pend'}">Para decidir (${pend.length})</button>
         <button type="button" data-v="hechos" aria-pressed="${vista === 'hechos'}">Respondido (${hechos.length})</button>
         <button type="button" data-v="todo" aria-pressed="${vista === 'todo'}">Todo (${E.length})</button>
-        ${P.length + A.length ? `<button type="button" data-v="trabajo" aria-pressed="${vista === 'trabajo'}">Proyectos (${P.length + A.length})</button>` : ''}</div>
-      ${vista === 'trabajo' ? `<div class="minis">${P.map(x => tarjeta(x, 'pr')).join('')}${A.map(x => tarjeta(x, 'ar')).join('')}</div>`
+        ${P.length + A.length ? `<button type="button" data-v="trabajo" aria-pressed="${vista === 'trabajo'}">Proyectos (${P.length + A.length})</button>` : ''}
+        ${ED.length ? `<button type="button" data-v="editar" aria-pressed="${vista === 'editar'}">Para completar (${ED.length})</button>` : ''}</div>
+      ${vista === 'editar' ? `<div class="minis">${ED.map(tarjetaEditar).join('')}</div>`
+        : vista === 'trabajo' ? `<div class="minis">${P.map(x => tarjeta(x, 'pr')).join('')}${A.map(x => tarjeta(x, 'ar')).join('')}</div>`
         : lista.length ? lista.slice(0, tramoFeed).map(post).join('') + masBtn(Math.min(tramoFeed, lista.length), lista.length, 'feed') : `<p class="empty">${vista === 'pend' ? 'No hay nada para decidir.' : 'Todavía no hay nada acá.'}</p>`}
       <div class="pf"><button class="link" type="button" data-clave>Cambiar contraseña</button> · <button class="link" type="button" data-salir>Salir en este teléfono</button></div></div>`;
     vigilar(root.querySelector('.qp'), () => { tramoFeed += PASO_FEED; const y = scrollY; draw(); scrollTo(0, y); });
@@ -558,6 +593,7 @@ function Portal(root) {
     else if ('salir' in d) { guardarSesion(null); D = null; err = ''; modo = 'feed'; PD = null; hoja = null; try { localStorage.removeItem(LP); localStorage.removeItem(LD); } catch (e) {} cerrarTour(); login(); }
     else if ('tour' in d) recorrido(0);
     else if ('clave' in d) abrirClave();
+    else if (d.abrir) { const [k, id] = d.abrir.split(':'); abrirLector(k, id); }
     else if (d.mas === 'feed') { tramoFeed += PASO_FEED; const y = scrollY; draw(); scrollTo(0, y); }
   });
 
@@ -828,13 +864,13 @@ function Portal(root) {
   const rico = r => (r || []).map(t => { let h = esc(t.t).replace(/\n/g, '<br>');
     if (t.c) h = `<code>${h}</code>`; if (t.b) h = `<b>${h}</b>`; if (t.i) h = `<i>${h}</i>`; if (t.s) h = `<s>${h}</s>`;
     return t.h ? `<a href="${esc(t.h)}" target="_blank" rel="noopener">${h}</a>` : h; }).join('');
-  function bloquesHtml(L) {
+  function bloquesHtml(L, chk) {
     let out = '', lista = null;
     const cerrar = () => { if (lista) { out += `</${lista}>`; lista = null; } };
     (L || []).forEach(b => {
       const tipoLista = b.k === 'bulleted_list_item' ? 'ul' : b.k === 'numbered_list_item' ? 'ol' : null;
       if (tipoLista !== lista) { cerrar(); if (tipoLista) { out += `<${tipoLista}>`; lista = tipoLista; } }
-      const hijos = b.hijos && b.hijos.length ? `<div class="sub">${bloquesHtml(b.hijos)}</div>` : '';
+      const hijos = b.hijos && b.hijos.length ? `<div class="sub">${bloquesHtml(b.hijos, chk)}</div>` : '';
       const t = rico(b.r), u = esc(b.u || '');
       switch (b.k) {
         case 'paragraph': out += t ? `<p>${t}</p>${hijos}` : hijos; break;
@@ -842,7 +878,7 @@ function Portal(root) {
         case 'heading_2': out += `<h3>${t}</h3>${hijos}`; break;
         case 'heading_3': out += `<h4>${t}</h4>${hijos}`; break;
         case 'bulleted_list_item': case 'numbered_list_item': out += `<li>${t}${hijos}</li>`; break;
-        case 'to_do': out += `<p class="todo${b.ok ? ' ok' : ''}"><span aria-hidden="true"></span>${t}</p>${hijos}`; break;
+        case 'to_do': out += chk && b.id ? `<button type="button" class="todo edita${b.ok ? ' ok' : ''}" data-todo="${esc(b.id)}" aria-pressed="${!!b.ok}"><span aria-hidden="true"></span><span class="tx">${t}</span></button>${hijos}` : `<p class="todo${b.ok ? ' ok' : ''}"><span aria-hidden="true"></span>${t}</p>${hijos}`; break;
         case 'quote': out += `<blockquote>${t}${hijos}</blockquote>`; break;
         case 'callout': out += `<div class="callout">${b.ico ? `<span>${esc(b.ico)}</span>` : ''}<div>${t}${hijos}</div></div>`; break;
         case 'toggle': out += `<details><summary>${t}</summary>${hijos}</details>`; break;
@@ -906,21 +942,102 @@ function Portal(root) {
     setTimeout(() => fc.querySelector('#c-actual').focus(), 60);
   }
 
-  function abrirLector(k, id) {
-    const x = (PD[k] || []).find(y => y.id === id); if (!x) return;
+  const NOMBRE_BASE = { recursos: 'Recurso', proyectos: 'Proyecto', areas: 'Área', accionables: 'Accionable', metadatos: 'Metadato' };
+  function datosCliente(x) {
+    const filas = [];
+    const f = (n, v) => { if (v) filas.push(`<div><dt>${esc(n)}</dt><dd>${v}</dd></div>`); };
+    f('Estado', x.estado && pill(x.estado)); f('Entrega', esc(x.entrega || '')); f('Vence', x.vence && vence(x.vence)); f('Fecha', esc(dia(x.fecha)));
+    if (x.hecho !== undefined) f('Estado', x.hecho ? pill('Hecho') : pill('Pendiente'));
+    return filas.length ? `<dl class="datos">${filas.join('')}</dl>` : '';
+  }
+  function editorHtml(E) {
+    const P = (E && E.permisos) || [], partes = [];
+    if (P.includes('Estado y fecha') && (E.estados.length || E.campoFecha || E.conHecho)) {
+      partes.push(`<form class="ed-props"><h4>Estado y fecha</h4><div class="ed-fila">
+        ${E.estados.length ? `<div class="f"><label for="ed-estado">Estado</label><select id="ed-estado">${E.estados.map(o => `<option${o === E.estado ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select></div>` : ''}
+        ${E.campoFecha ? `<div class="f"><label for="ed-fecha">${esc(E.campoFecha)}</label><input id="ed-fecha" type="date" value="${esc(E.fecha || '')}"></div>` : ''}
+        ${E.conHecho ? `<label class="ed-hecho"><input id="ed-hecho" type="checkbox"${E.hecho ? ' checked' : ''}> Hecho</label>` : ''}</div>
+        <button type="submit" class="go chico">Guardar cambios</button></form>`);
+    }
+    if (P.includes('Escribir')) partes.push(`<form class="ed-texto"><h4><label for="ed-txt">Escribir en la nota</label></h4>
+      <textarea id="ed-txt" maxlength="1900" rows="3" placeholder="Lo que escribas se suma al final de la nota, con tu nombre y la fecha."></textarea>
+      <button type="submit" class="go chico">Agregar a la nota</button></form>`);
+    return partes.length ? `<div class="editor">${partes.join('')}<p class="ed-msg" role="status"></p></div>` : '';
+  }
+  function permisosTexto(E) {
+    const P = (E && E.permisos) || [];
+    if (!P.length || esAdmin()) return '';
+    const q = [P.includes('Checklist') && 'tildar el checklist', P.includes('Escribir') && 'escribir', P.includes('Estado y fecha') && 'cambiar el estado y la fecha'].filter(Boolean);
+    return `<p class="permisos">En esta nota podés ${q.length > 1 ? q.slice(0, -1).join(', ') + ' y ' + q[q.length - 1] : q[0]}.</p>`;
+  }
+
+  function abrirLector(k, id, x0) {
+    const x = x0 || (PD && (PD[k] || []).find(y => y.id === id)) || ((D && D.editables) || []).find(y => y.id === id) || { id: id, nombre: '' };
+    const admin = esAdmin() && PD;
     let capaL = document.createElement('div'); capaL.className = 'hoja-capa lector-capa';
-    const cerrarL = () => { capaL.remove(); root.querySelector(`[data-ver="${k}:${id}"]`)?.focus(); };
-    capaL.innerHTML = `<article class="hoja lector" role="dialog" aria-modal="true" aria-labelledby="l-tit"><div class="hoja-cab"><div><small>${esc(base(k).uno[0].toUpperCase() + base(k).uno.slice(1))}</small><h3 id="l-tit">${esc(x.nombre)}</h3></div><button type="button" class="cerrar" aria-label="Cerrar">×</button></div>
-      <div class="hoja-cuerpo">${datosNota(k, x)}<div class="contenido"><p class="cargando">Trayendo la nota…</p></div></div>
-      <div class="hoja-pie uno"><a class="otro" href="${esc(urlDe(x))}" target="_blank" rel="noopener">Abrir en Notion para editar</a></div></article>`;
+    const origen = root.querySelector(`[data-ver="${k}:${id}"],[data-abrir="${k}:${id}"]`);
+    const cerrarL = () => { capaL.remove(); origen?.focus(); };
+    const etiqueta = NOMBRE_BASE[k] || 'Nota';
+    capaL.innerHTML = `<article class="hoja lector" role="dialog" aria-modal="true" aria-labelledby="l-tit"><div class="hoja-cab"><div><small>${esc(etiqueta)}</small><h3 id="l-tit">${esc(x.nombre || 'Nota')}</h3></div><button type="button" class="cerrar" aria-label="Cerrar">×</button></div>
+      <div class="hoja-cuerpo"><div class="l-datos">${admin ? datosNota(k, x) : datosCliente(x)}</div><div class="l-permisos"></div><div class="contenido"><p class="cargando">Trayendo la nota…</p></div><div class="l-editor"></div></div>
+      <div class="hoja-pie uno">${admin ? `<a class="otro" href="${esc(urlDe(x))}" target="_blank" rel="noopener">Abrir en Notion</a>` : '<button type="button" class="otro cerrar2">Cerrar</button>'}</div></article>`;
     root.appendChild(capaL);
-    capaL.addEventListener('click', ev => { if (ev.target === capaL || ev.target.closest('.cerrar')) cerrarL(); });
+    let E = null;
+    const msg = t => { const m = capaL.querySelector('.ed-msg'); if (m) m.textContent = t; };
+    const fallo = e => { e = String(e);
+      return e === 'sesion' ? 'Tu sesión venció. Salí y entrá de nuevo.' : e === 'permiso' ? 'Ya no tenés permiso para cambiar esto. Pedile a QueClickeo que lo revise.'
+        : e === 'fecha' ? 'Revisá la fecha.' : e === 'texto' ? 'Escribí algo antes de agregarlo.' : 'No se pudo guardar. Probá de nuevo en un rato.'; };
+    capaL.addEventListener('click', ev => {
+      if (ev.target === capaL || ev.target.closest('.cerrar') || ev.target.closest('.cerrar2')) return cerrarL();
+      const t = ev.target.closest('[data-todo]'); if (!t || t.disabled) return;
+      const valor = t.getAttribute('aria-pressed') !== 'true';
+      t.setAttribute('aria-pressed', valor); t.classList.toggle('ok', valor); t.disabled = true; if (valor) chispas(t);
+      server.editar(sesion(), id, { tipo: 'check', bloque: t.dataset.todo, valor }).then(() => { t.disabled = false; msg(''); })
+        .catch(e => { t.disabled = false; t.setAttribute('aria-pressed', !valor); t.classList.toggle('ok', !valor); msg(fallo(e)); });
+    });
+    capaL.addEventListener('submit', ev => {
+      ev.preventDefault();
+      const f = ev.target, g = f.querySelector('.go'); if (g.disabled) return;
+      let cambio;
+      if (f.classList.contains('ed-texto')) {
+        const txt = f.querySelector('textarea').value.trim();
+        if (!txt) { msg('Escribí algo antes de agregarlo.'); f.querySelector('textarea').focus(); return; }
+        cambio = { tipo: 'texto', texto: txt };
+      } else {
+        cambio = { tipo: 'props' };
+        const se = f.querySelector('#ed-estado'), fe = f.querySelector('#ed-fecha'), he = f.querySelector('#ed-hecho');
+        if (se && se.value !== E.estado) cambio.estado = se.value;
+        if (fe && fe.value !== (E.fecha || '')) cambio.fecha = fe.value;
+        if (he && he.checked !== !!E.hecho) cambio.hecho = he.checked;
+        if (Object.keys(cambio).length === 1) { msg('No cambiaste nada todavía.'); return; }
+      }
+      const txtG = g.textContent; g.disabled = true; g.textContent = 'Guardando…'; msg('');
+      server.editar(sesion(), id, cambio).then(() => {
+        g.disabled = false; g.textContent = txtG;
+        if (cambio.tipo === 'texto') {
+          const c = capaL.querySelector('.contenido'); c.querySelector('.vacio')?.remove();
+          c.insertAdjacentHTML('beforeend', `<p><b>${esc((D && D.nombre) || '')} · ahora:</b> ${esc(cambio.texto)}</p>`);
+          f.querySelector('textarea').value = ''; msg('Listo, quedó escrito en la nota.');
+        } else {
+          if (cambio.estado) { E.estado = cambio.estado; x.estado = cambio.estado; }
+          if (cambio.fecha !== undefined) { E.fecha = cambio.fecha; if (k === 'proyectos') x.vence = cambio.fecha; else x.fecha = cambio.fecha; }
+          if (cambio.hecho !== undefined) { E.hecho = cambio.hecho; x.hecho = cambio.hecho; }
+          capaL.querySelector('.l-datos').innerHTML = admin ? datosNota(k, x) : datosCliente(x);
+          if (admin) { guardarLocal(LP, PD); } else if (D) guardarLocal(LD, D);
+          msg('Listo, quedó guardado.');
+        }
+      }).catch(e => { g.disabled = false; g.textContent = txtG; msg(fallo(e)); });
+    });
     capaL.addEventListener('keydown', ev => { if (ev.key === 'Escape') cerrarL(); });
     setTimeout(() => capaL.querySelector('.cerrar').focus(), 40);
     server.nota(sesion(), id).then(r => {
       const c = capaL.querySelector('.contenido'); if (!c) return;
-      const h = bloquesHtml(r.bloques);
+      E = r.editar || { permisos: [] };
+      if (!admin && r.item) { Object.assign(x, r.item); capaL.querySelector('#l-tit').textContent = x.nombre; capaL.querySelector('.l-datos').innerHTML = datosCliente(x); }
+      const h = bloquesHtml(r.bloques, (E.permisos || []).includes('Checklist'));
       c.innerHTML = (h || '<p class="vacio">Esta nota no tiene contenido escrito todavía.</p>') + (r.cortado ? '<p class="hija"><small>La nota es larga: el resto se ve en Notion.</small></p>' : '');
+      capaL.querySelector('.l-permisos').innerHTML = permisosTexto(E);
+      capaL.querySelector('.l-editor').innerHTML = editorHtml(E);
     }).catch(e => { const c = capaL.querySelector('.contenido'); if (c) c.innerHTML = `<p class="vacio">${String(e) === 'sesion' ? 'Tu sesión venció. Entrá de nuevo.' : 'No se pudo traer la nota. Probá de nuevo en un rato.'}</p>`; });
   }
 
