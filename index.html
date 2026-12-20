@@ -160,6 +160,135 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{
 @keyframes aparece{from{opacity:0;transform:translateY(8px)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition:none!important}
   .halo svg path{stroke-dashoffset:0}.halo img{opacity:1;transform:none}}
+/* ---------- Panel PARA (administrador) ---------- */
+.modo{display:inline-flex;padding:3px;border-radius:999px;background:var(--panel);border:1px solid var(--line)}
+.modo button{min-height:32px;padding:0 12px;border:0;border-radius:999px;background:transparent;color:var(--soft);font:600 13px Inter,sans-serif;cursor:pointer}
+.modo button[aria-pressed=true]{background:var(--blue);color:#fff;box-shadow:0 0 18px rgba(26,115,232,.5)}
+.panel .ph-h{padding:20px 16px 4px}
+.panel .ph-h h3{font-size:28px}
+.panel .ph-h p{margin:6px 0 0;color:var(--soft);font-size:14px;max-width:56ch}
+.para{display:grid;grid-template-columns:repeat(5,minmax(92px,1fr));gap:8px;padding:14px 16px 6px;overflow-x:auto;scrollbar-width:none}
+.para button{position:relative;display:grid;justify-items:start;gap:2px;min-height:92px;padding:10px 12px;border-radius:16px;border:1px solid var(--line);
+  background:linear-gradient(180deg,rgba(17,26,85,.85),rgba(10,16,64,.85));color:var(--ink);text-align:left;cursor:pointer;transition:border-color .2s,transform .15s}
+.para button:hover{border-color:#2c3f9a}
+.para .l{position:absolute;top:10px;right:10px;width:26px;height:28px;display:grid;place-items:center;font:700 12px Outfit,sans-serif;color:var(--cyan);
+  clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:rgba(5,218,232,.12)}
+.para b{font:400 30px/1 "Archivo Black","Arial Black",sans-serif;letter-spacing:-.03em;margin-top:14px}
+.para small{font-size:12px;color:var(--soft)}
+.para button[aria-pressed=true]{border-color:transparent;
+  background:linear-gradient(180deg,#14216b,#0c1453) padding-box,linear-gradient(135deg,var(--cyan),var(--blue) 55%,var(--pink)) border-box;
+  box-shadow:0 10px 30px rgba(26,115,232,.28)}
+.para button[aria-pressed=true] b{color:#fff;text-shadow:0 0 18px rgba(5,218,232,.45)}
+.herr{display:flex;gap:8px;padding:10px 16px 0}
+.herr input{flex:1;min-height:46px;padding:10px 14px}
+.nuevo{flex:none;min-height:46px;padding:0 16px;border:0;border-radius:14px;color:#fff;font:600 15px Inter,sans-serif;cursor:pointer;
+  background:linear-gradient(135deg,var(--blue),#5b3cf0 60%,var(--pink));box-shadow:0 8px 24px rgba(26,115,232,.35)}
+.nuevo:hover{filter:brightness(1.08)}
+.filtros{padding:8px 16px 0}
+.filtros .chips{padding:4px 0 8px;margin:0}
+.sels{display:flex;flex-wrap:wrap;gap:8px;align-items:end}
+.sels label{display:grid;gap:3px;font-size:12px;color:var(--soft)}
+.sels select,.hoja select{min-height:40px;padding:0 10px;border-radius:12px;border:1px solid var(--line);background:rgba(0,2,40,.6);color:var(--ink);font:14px Inter,sans-serif;max-width:190px}
+.sels .chk{display:flex;align-items:center;gap:6px;min-height:40px;font-size:14px;color:var(--soft)}
+.sels .chk input{width:18px;height:18px;padding:0;accent-color:var(--blue)}
+.plist{padding:12px 16px 8px;display:grid;gap:10px}
+.plist .empty{grid-column:1/-1}
+.card{padding:14px 14px 12px;border-radius:16px;background:var(--panel);border:1px solid var(--line)}
+.card .top{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:8px}
+.card h4{font-size:18px}
+.card p{margin:6px 0 0;color:var(--soft);font-size:14px}
+.card .pie{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;font-size:12px;color:var(--soft)}
+.arch{opacity:.55}
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.tag{font-size:12px;padding:2px 8px;border-radius:999px;background:rgba(26,115,232,.14);color:#cfe0ff}
+.tag.cli{background:rgba(255,42,109,.14);color:#ffc4d4}
+.st{font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;background:rgba(169,180,214,.14);color:var(--soft)}
+.s-en-progreso{background:rgba(26,115,232,.2);color:#9cc3ff}
+.s-finalizado,.s-completado,.s-revisado{background:rgba(16,185,129,.18);color:#7ee2bf}
+.s-vencido,.s-cancelado{background:rgba(255,42,109,.16);color:#ff9fb8}
+.s-planeado,.s-revisar{background:rgba(245,158,11,.16);color:#ffd27a}
+.prio{font-size:12px;color:var(--soft)}
+.prio::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;background:var(--soft)}
+.p-alta::before{background:var(--pink)}.p-media::before{background:var(--amber)}.p-baja::before{background:var(--cyan)}
+.vence{font-size:12px;color:var(--soft)}
+.vence.tarde{color:var(--bad);font-weight:600}
+.fav{color:var(--amber)}
+.nlink{flex:none;font-size:13px;font-weight:600;color:var(--cyan);text-decoration:none;padding:6px 0}
+.nlink:hover{text-decoration:underline}
+/* accionables */
+.l-accionables{gap:0;padding-top:6px}
+.acc{display:flex;align-items:flex-start;gap:12px;padding:12px 2px;border-bottom:1px solid var(--line)}
+.acc .cuerpo{flex:1}
+.acc b{font-weight:500}
+.acc.hecho b{color:var(--soft);text-decoration:line-through;text-decoration-color:rgba(169,180,214,.5)}
+.acc .tags{margin-top:4px}
+.tick{flex:none;width:28px;height:28px;margin-top:1px;border-radius:50%;border:2px solid #3a4a9a;background:transparent;cursor:pointer;display:grid;place-items:center;transition:background .2s,border-color .2s}
+.tick:hover{border-color:var(--cyan)}
+.tick[aria-pressed=true]{background:linear-gradient(135deg,var(--cyan),var(--blue));border-color:transparent}
+.tick[aria-pressed=true]::after{content:"";width:10px;height:6px;border:2.5px solid #fff;border-top:0;border-right:0;transform:translateY(-1px) rotate(-45deg)}
+/* recursos */
+.l-recursos{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.rec{border-radius:16px;overflow:hidden;background:var(--panel);border:1px solid var(--line);display:flex;flex-direction:column}
+.rec .foto{position:relative;aspect-ratio:4/5;background:#0c1453}
+.rec .foto img{width:100%;height:100%;object-fit:cover;display:block}
+.rec .foto.vacia{display:grid;place-items:center;background:radial-gradient(80% 60% at 30% 20%,rgba(26,115,232,.45),transparent),radial-gradient(70% 60% at 90% 100%,rgba(255,42,109,.3),transparent),#0a1040}
+.rec .foto.vacia span{font:400 54px/1 "Archivo Black",sans-serif;color:rgba(255,255,255,.18)}
+.rec .foto em{position:absolute;left:8px;bottom:8px;font-style:normal;font-size:11px;font-weight:600;padding:3px 8px;border-radius:999px;background:rgba(0,2,40,.75);backdrop-filter:blur(6px)}
+.rec .play{position:absolute;top:8px;right:8px;width:28px;height:28px;border-radius:50%;background:rgba(0,2,40,.7)}
+.rec .play::after{content:"";position:absolute;left:11px;top:8px;border-left:9px solid #fff;border-top:6px solid transparent;border-bottom:6px solid transparent}
+.rec .info{padding:10px 10px 6px;display:grid;gap:2px;flex:1}
+.rec .info b{font-size:14px;font-weight:600;line-height:1.3}
+.rec .info small{font-size:12px;color:var(--soft)}
+/* metadatos */
+.l-metadatos{display:flex;flex-wrap:wrap;gap:8px}
+.meta{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);cursor:pointer;
+  background:rgba(5,218,232,calc(var(--w) * .18));color:var(--ink);font:500 14px Inter,sans-serif}
+.meta small{font-size:12px;color:var(--cyan)}
+.meta:hover{border-color:var(--cyan)}
+/* hoja para crear */
+.hoja-capa{position:fixed;inset:0;z-index:20;display:grid;align-items:end;justify-items:center;background:rgba(0,2,40,.66);backdrop-filter:blur(4px)}
+.phone .hoja-capa{position:absolute;min-height:100%}
+.hoja{width:min(560px,100%);max-height:92dvh;display:flex;flex-direction:column;border-radius:26px 26px 0 0;border:1px solid transparent;
+  background:linear-gradient(180deg,#121c5c,#0a1040) padding-box,linear-gradient(135deg,var(--cyan),var(--blue) 50%,var(--pink)) border-box;
+  box-shadow:0 -20px 60px rgba(26,115,232,.25);animation:subeHoja .32s cubic-bezier(.2,.8,.2,1)}
+@keyframes subeHoja{from{transform:translateY(40px);opacity:0}}
+.hoja-cab{display:flex;justify-content:space-between;align-items:center;padding:16px 18px 8px}
+.hoja-cab h3{font-size:22px}
+.hoja .cerrar{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:22px;cursor:pointer}
+.hoja-cuerpo{overflow:auto;padding:4px 18px 8px}
+.hoja .f{margin-top:12px}
+.hoja .f label,.hoja .lab{display:block;margin-bottom:6px;font-size:14px;color:var(--soft)}
+.hoja select{width:100%;max-width:none;min-height:46px}
+.hoja .dos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hoja textarea{margin-top:0}
+.hoja input[type=date]{color-scheme:dark}
+.picker{position:relative;border:1px solid var(--line);border-radius:14px;background:rgba(0,2,40,.6);padding:6px}
+.picker:focus-within{border-color:var(--cyan);box-shadow:0 0 0 4px rgba(5,218,232,.18)}
+.picker input{border:0;background:transparent;padding:8px;box-shadow:none}
+.picker input:focus{box-shadow:none}
+.elegidos{display:flex;flex-wrap:wrap;gap:6px}
+.elegidos:empty{display:none}
+.chip-x{min-height:32px;padding:0 10px;border-radius:999px;border:0;background:rgba(26,115,232,.28);color:#fff;font:500 13px Inter,sans-serif;cursor:pointer}
+.sug{display:grid}
+.sug button{min-height:40px;text-align:left;padding:0 10px;border:0;border-top:1px solid var(--line);background:transparent;color:var(--ink);font:14px Inter,sans-serif;cursor:pointer}
+.sug button:hover,.sug button:focus{background:rgba(5,218,232,.1);outline:0}
+.drop{display:block;position:relative;padding:18px;border:1.5px dashed #3a4a9a;border-radius:14px;text-align:center;color:var(--soft);font-size:14px;cursor:pointer}
+.drop:hover,.drop:focus-within{border-color:var(--cyan);color:var(--ink)}
+.drop input{position:absolute;inset:0;opacity:0;cursor:pointer;padding:0}
+.files{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:4px}
+.files li{display:flex;gap:8px;align-items:center;font-size:14px}
+.files li span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.files small{color:var(--soft)}
+.hoja-err{margin:0;padding:0 18px;color:var(--bad);font-size:14px}
+.hoja-err:empty{display:none}
+.hoja-pie{display:grid;grid-template-columns:1fr 2fr;gap:10px;padding:12px 18px 18px}
+.hoja-pie .otro{margin:0}
+.toast{position:sticky;bottom:14px;z-index:6;margin:10px 16px;padding:12px 14px;border-radius:14px;background:#0d1a5e;border:1px solid var(--cyan);box-shadow:0 10px 30px rgba(0,0,0,.5);font-size:14px}
+.toast a{color:var(--cyan);font-weight:600}
+@media (min-width:700px){.l-proyectos,.l-areas{grid-template-columns:1fr 1fr}}
+@media (prefers-reduced-motion:reduce){.hoja{animation:none}}
+.hoja-pie .go{margin-top:0}
+body:has(.panel){max-width:1100px !important}
 
 body{max-width:560px;margin:0 auto}
 </style></head>
@@ -173,16 +302,20 @@ const server = {
   entrar: (usuario, pass) => llamar({ accion: 'entrar', usuario, pass }),
   datos: sesion => llamar({ accion: 'datos', sesion }),
   responder: (sesion, id, estado, comentario) => llamar({ accion: 'responder', sesion, id, estado, comentario }),
-  registrar: datos => llamar(Object.assign({ accion: 'registrar' }, datos))
+  registrar: datos => llamar(Object.assign({ accion: 'registrar' }, datos)),
+  panel: sesion => llamar({ accion: 'panel', sesion }),
+  crear: (sesion, datos) => llamar({ accion: 'crear', sesion, datos }),
+  adjuntar: (sesion, id, nombre, tipo, b64) => llamar({ accion: 'adjuntar', sesion, id, nombre, tipo, b64 }),
+  completar: (sesion, id, hecho) => llamar({ accion: 'completar', sesion, id, hecho })
 };
 const KEY = 'qc-portal-v2';
 const AVATAR = 'emma.webp', CARA = 'emma-face.webp';
 const store = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch(e) { return {}; } };
 const save = s => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch(e) {} };
 const esc = s => String(s ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-/* Portal de clientes QueClickeo v3 · un solo link, usuario y contraseña, feed tipo red social,
+/* Portal de clientes QueClickeo v4 · panel PARA para el administrador · un solo link, usuario y contraseña, feed tipo red social,
    identidad visual de QueClickeo y recorrido guiado con el avatar de Emmanuel.
-   Necesita: server (entrar, datos, responder, registrar), store/save (localStorage), esc y AVATAR/CARA (rutas de imagen). */
+   Necesita: server (entrar, datos, responder, registrar, panel, crear, adjuntar, completar), store/save (localStorage), esc y AVATAR/CARA (rutas de imagen). */
 function Portal(root) {
   root.style.position = 'relative';
   let D = null, vista = 'pend', err = '', aviso = '';
@@ -310,11 +443,12 @@ function Portal(root) {
     ${x.detalle ? `<p>${esc(x.detalle)}</p>` : ''}${x.estado ? `<span class="st">${esc(x.estado)}</span>` : ''}</article>`;
 
   function draw() {
+    if (modo === 'panel') return drawPanel();
     const E = D.entregas, P = D.proyectos || [], A = D.areas || [];
     const pend = E.filter(e => e.estado === 'Pendiente'), hechos = E.filter(e => e.estado !== 'Pendiente');
     const lista = vista === 'pend' ? pend.concat(hechos.filter(e => abiertos[e.id])) : vista === 'hechos' ? hechos.filter(e => !abiertos[e.id]) : E;
     const nombre = D.nombre.split(' ')[0];
-    root.innerHTML = `<div class="qp">${bar(`<span class="who">${esc(D.nombre)}<button class="help-btn" type="button" data-tour>Ver recorrido</button></span>`)}
+    root.innerHTML = `<div class="qp">${bar(`<span class="who">${esAdmin() ? modoBtn() : esc(D.nombre)}<button class="help-btn" type="button" data-tour>Ver recorrido</button></span>`)}
       <div class="hi"><img src="${esc(CARA)}" alt="" width="58" height="58"><div><h3>Hola, ${esc(nombre)}</h3><p>${aviso ? esc(aviso) : pend.length ? (pend.length === 1 ? 'Tenés <span class="n">1</span> cosa para decidir.' : `Tenés <span class="n">${pend.length}</span> cosas para decidir.`) : 'Está todo respondido. ¡Gracias!'}</p></div></div>
       <div class="chips" role="group" aria-label="Filtro">
         <button type="button" data-v="pend" aria-pressed="${vista === 'pend'}">Para decidir (${pend.length})</button>
@@ -352,7 +486,7 @@ function Portal(root) {
     else if (d.enviar) responder(d.enviar, 'Cambios');
     else if (d.nota) { abiertos[d.nota] = 'nota'; draw(); }
     else if (d.cambiar) { abiertos[d.cambiar] = 'nota'; vista = 'pend'; draw(); }
-    else if ('salir' in d) { guardarSesion(null); D = null; err = ''; cerrarTour(); login(); }
+    else if ('salir' in d) { guardarSesion(null); D = null; err = ''; modo = 'feed'; PD = null; hoja = null; cerrarTour(); login(); }
     else if ('tour' in d) recorrido(0);
   });
 
@@ -377,6 +511,7 @@ function Portal(root) {
     { sel: '.post .row', t: 'Decidís con un toque', p: '«Aprobar» si está todo bien. «Pedir cambios» si querés algo distinto, y me contás qué.' },
     { sel: '.post [data-nota]', t: 'Tu comentario me llega al instante', p: 'Aunque apruebes, podés dejarme una nota. Queda guardada junto a tu respuesta.' },
     { sel: '[data-v="trabajo"]', t: 'En qué estamos trabajando', p: 'En «Proyectos» ves los proyectos que llevamos adelante juntos.' },
+    { sel: '.modo', t: 'Tu panel', p: 'Como administrador, en «Panel» ves tus proyectos, áreas, accionables, recursos y metadatos públicos, y creás notas nuevas.' },
     { sel: '.help-btn', t: '¡Eso es todo!', p: 'Cuando quieras verlo otra vez, tocá «Ver recorrido». Gracias por confiar en QueClickeo.' }
   ];
   let capa = null;
@@ -385,7 +520,7 @@ function Portal(root) {
     if (visto) { const x = store(); x.tour = 1; save(x); }
   }
   function recorrido(i) {
-    if (vista !== 'pend' && i === 0) { vista = 'pend'; draw(); }
+    if (i === 0 && (modo !== 'feed' || vista !== 'pend')) { modo = 'feed'; vista = 'pend'; draw(); }
     const pasos = PASOS.filter(p => !p.sel || root.querySelector(p.sel));
     if (i >= pasos.length) { cerrarTour(true); return; }
     const p = pasos[i], el = p.sel ? root.querySelector(p.sel) : null;
@@ -427,6 +562,216 @@ function Portal(root) {
     const abajo = top + h + 12, arriba = top - ch - 12;
     coach.style.top = (abajo + ch <= viewTop + viewH || arriba < viewTop ? abajo : arriba) + 'px';
   }
+
+  /* ---------- Panel PARA: solo para el grupo Administrador ---------- */
+  let modo = 'feed', PD = null, cargando = false, tab = 'proyectos', q = '', F = {}, arch = false, hoja = null, toast = '';
+  const esAdmin = () => D && D.grupo === 'Administrador';
+  const BASES = [
+    { k: 'proyectos', n: 'Proyectos', uno: 'proyecto', letra: 'P' },
+    { k: 'areas', n: 'Áreas', uno: 'área', letra: 'A' },
+    { k: 'accionables', n: 'Accionables', uno: 'accionable', letra: '✓' },
+    { k: 'recursos', n: 'Recursos', uno: 'recurso', letra: 'R' },
+    { k: 'metadatos', n: 'Metadatos', uno: 'metadato', letra: '#' }];
+  const base = k => BASES.find(b => b.k === k);
+  const OPC = {
+    estadoP: ['Bandeja de entrada', 'Planeado', 'En progreso', 'Finalizado', 'Vencido', 'Cancelado'],
+    prioridad: ['Baja', 'Media', 'Alta'], estadoA: ['No compenzado', 'En progreso', 'Completado'],
+    tipoA: ['School', 'Business', 'Personal', 'Empleo'],
+    tipoR: ['Imagen', 'Video', 'PDF', 'Nota', 'Artículo', 'Social Media Post', 'Podcast', 'Curso', 'Web Clip', 'Tweet', 'Archivo', 'Portal', 'Certificación'],
+    entrega: ['Video', 'Imagen', 'Carrusel', 'Copy', 'Reporte', 'Pauta', 'Presupuesto', 'Propuesta comercial'], vis: ['Oculto', 'Compartido', 'Publicado'] };
+  const hoy = () => new Date().toISOString().slice(0, 10);
+  const dia = f => f ? new Date(f.length === 10 ? f + 'T12:00:00' : f).toLocaleDateString('es-AR', { day: 'numeric', month: 'short' }) : '';
+  const nombreDe = (k, id) => { const x = (PD[k] || []).find(y => y.id === id); return x ? x.nombre : ''; };
+  const clientes = x => (x.contactos || []).map(c => PD.contactos[c]).filter(Boolean);
+  const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
+  /* Filtros de cada pestaña: chips (el principal) y listas desplegables */
+  const presentes = (lista, campo) => [...new Set(lista.map(x => x[campo]).filter(Boolean))].sort();
+  const relOpc = (lista, campo, k) => [...new Set(lista.flatMap(x => x[campo] || []))].map(id => [id, k === 'contactos' ? PD.contactos[id] : nombreDe(k, id)]).filter(o => o[1]).sort((a, b) => a[1].localeCompare(b[1]));
+  function filtrosDe(k, L) {
+    const sel = (campo, etiqueta, k2) => ({ campo, etiqueta, opciones: relOpc(L, campo, k2 || campo) });
+    if (k === 'proyectos') return { chip: 'estado', chips: presentes(L, 'estado'), sel: [sel('areas', 'Área'), sel('contactos', 'Cliente'), { campo: 'prioridad', etiqueta: 'Prioridad', opciones: presentes(L, 'prioridad').map(v => [v, v]) }] };
+    if (k === 'areas') return { chip: 'estado', chips: presentes(L, 'estado'), sel: [{ campo: 'tipo', etiqueta: 'Tipo', opciones: presentes(L, 'tipo').map(v => [v, v]) }, sel('contactos', 'Cliente')] };
+    if (k === 'accionables') return { chip: 'hecho', chips: ['Pendientes', 'Hechos'], sel: [sel('proyectos', 'Proyecto'), sel('contactos', 'Cliente')] };
+    if (k === 'recursos') return { chip: 'tipo', chips: presentes(L, 'tipo'), sel: [{ campo: 'entrega', etiqueta: 'Entrega', opciones: presentes(L, 'entrega').map(v => [v, v]) }, sel('areas', 'Área'), sel('proyectos', 'Proyecto'), sel('metadatos', 'Metadato'), sel('contactos', 'Cliente')] };
+    return { chip: null, chips: [], sel: [sel('contactos', 'Cliente')] };
+  }
+  function filtrar(k) {
+    const f = F[k] || {}, def = filtrosDe(k, PD[k]);
+    let L = PD[k].filter(x => arch || !x.archivo);
+    if (q) { const t = norm(q); L = L.filter(x => norm([x.nombre, x.detalle, (x.etiquetas || []).join(' '), clientes(x).join(' ')].join(' ')).includes(t)); }
+    if (f.chip) L = L.filter(x => def.chip === 'hecho' ? (f.chip === 'Hechos') === !!x.hecho : x[def.chip] === f.chip);
+    def.sel.forEach(s => { const v = f[s.campo]; if (v) L = L.filter(x => Array.isArray(x[s.campo]) ? x[s.campo].includes(v) : x[s.campo] === v); });
+    if (k === 'accionables') L = L.slice().sort((a, b) => (a.hecho - b.hecho) || (a.fecha || '9').localeCompare(b.fecha || '9'));
+    return L;
+  }
+
+  /* Tarjetas */
+  const abrir = x => `<a class="nlink" href="${esc(x.url)}" target="_blank" rel="noopener">Abrir en Notion</a>`;
+  const etiq = (lista, k) => (lista || []).slice(0, 3).map(id => nombreDe(k, id)).filter(Boolean).map(n => `<span class="tag">${esc(n)}</span>`).join('');
+  const quien = x => clientes(x).length ? `<span class="tag cli">${esc(clientes(x).slice(0, 2).join(', '))}</span>` : '';
+  const pill = e => e ? `<span class="st s-${esc(norm(e).replace(/\s+/g, '-'))}">${esc(e)}</span>` : '';
+  const vence = f => { if (!f) return ''; const tarde = f < hoy(); return `<span class="vence${tarde ? ' tarde' : ''}">${tarde ? 'Venció' : 'Vence'} ${esc(dia(f))}</span>`; };
+  const item = {
+    proyectos: x => `<article class="card pr${x.archivo ? ' arch' : ''}"><div class="top">${pill(x.estado)}${x.prioridad ? `<span class="prio p-${esc(norm(x.prioridad))}">${esc(x.prioridad)}</span>` : ''}${vence(x.vence)}</div>
+      <h4>${esc(x.nombre)}</h4>${x.detalle ? `<p>${esc(x.detalle)}</p>` : ''}<div class="tags">${etiq(x.areas, 'areas')}${quien(x)}</div>
+      <div class="pie"><span>${(x.accionables || []).length} accionables · ${(x.recursos || []).length} recursos</span>${abrir(x)}</div></article>`,
+    areas: x => `<article class="card ar${x.archivo ? ' arch' : ''}"><div class="top">${pill(x.estado)}${x.tipo ? `<span class="tag">${esc(x.tipo)}</span>` : ''}${x.favorito ? '<span class="fav" title="Favorito">★</span>' : ''}</div>
+      <h4>${esc(x.nombre)}</h4><div class="tags">${quien(x)}</div>
+      <div class="pie"><span>${(x.proyectos || []).length} proyectos · ${(x.recursos || []).length} recursos</span>${abrir(x)}</div></article>`,
+    accionables: x => `<div class="acc${x.hecho ? ' hecho' : ''}"><button type="button" class="tick" data-hecho="${esc(x.id)}" aria-pressed="${x.hecho}" aria-label="${x.hecho ? 'Marcar como pendiente' : 'Marcar como hecho'}: ${esc(x.nombre)}"></button>
+      <div class="cuerpo"><b>${esc(x.nombre)}</b><div class="tags">${x.fecha && !x.hecho ? vence(x.fecha) : x.fecha ? `<span class="vence">${esc(dia(x.fecha))}</span>` : ''}${etiq(x.proyectos, 'proyectos')}${quien(x)}</div></div>${abrir(x)}</div>`,
+    recursos: x => `<article class="rec${x.archivo ? ' arch' : ''}"><div class="foto${x.foto ? '' : ' vacia'}">${x.foto ? `<img src="${esc(x.foto)}" alt="" loading="lazy">` : `<span>${esc((x.tipo || x.entrega || 'Nota').slice(0, 1))}</span>`}
+      ${x.video ? '<i class="play" aria-label="Tiene video"></i>' : ''}<em>${esc(x.entrega || x.tipo || 'Recurso')}</em></div>
+      <div class="info"><b>${esc(x.nombre)}</b><small>${esc([dia(x.fecha), clientes(x)[0]].filter(Boolean).join(' · ') || (x.archivos ? x.archivos + ' archivos' : ''))}</small>${abrir(x)}</div></article>`,
+    metadatos: x => { const n = (x.recursos || []).length + (x.proyectos || []).length + (x.areas || []).length;
+      return `<button type="button" class="meta" data-meta="${esc(x.id)}" style="--w:${Math.min(1, .35 + n / 20)}"><span>#${esc(x.nombre)}</span><small>${n}</small></button>`; }
+  };
+
+  function drawPanel() {
+    const b = base(tab);
+    root.innerHTML = `<div class="qp panel">${bar(`<span class="who">${modoBtn()}<button class="help-btn" type="button" data-tour>Ver recorrido</button></span>`)}
+      <div class="ph-h"><h3>Tu sistema</h3><p>Lo público de tu Notion, ordenado como PARA. Lo que crees acá va a tus bases públicas.</p></div>
+      ${!PD ? `<p class="empty">${cargando ? 'Trayendo tus notas de Notion…' : 'No se pudo cargar el panel. <button class="link" type="button" data-recargar>Probar de nuevo</button>'}</p>` : `
+      <nav class="para" aria-label="Bases">${BASES.map(x => `<button type="button" data-tab="${x.k}" aria-pressed="${x.k === tab}"><span class="l">${esc(x.letra)}</span><b>${PD[x.k].filter(y => !y.archivo).length}</b><small>${esc(x.n)}</small></button>`).join('')}</nav>
+      <div class="herr"><input type="search" data-q value="${esc(q)}" placeholder="Buscar en ${esc(b.n.toLowerCase())}" aria-label="Buscar en ${esc(b.n)}">
+        <button class="nuevo" type="button" data-nuevo="${tab}">Nuevo ${esc(b.uno)}</button></div>
+      <div class="filtros"></div><div class="plist"></div>`}
+      ${toast ? `<div class="toast" role="status">${toast}</div>` : ''}
+      <div class="pf"><button class="link" type="button" data-recargar>Actualizar desde Notion</button> · <button class="link" type="button" data-salir>Salir en este teléfono</button></div></div>`;
+    if (PD) listaPanel();
+    if (hoja) dibujarHoja();
+  }
+  function listaPanel() {
+    const L = PD[tab], def = filtrosDe(tab, L), f = F[tab] || {}, lista = filtrar(tab);
+    const conArch = L.some(x => x.archivo);
+    root.querySelector('.filtros').innerHTML = `${def.chips.length ? `<div class="chips" role="group" aria-label="Filtro principal"><button type="button" data-fc="" aria-pressed="${!f.chip}">Todos</button>${def.chips.map(c => `<button type="button" data-fc="${esc(c)}" aria-pressed="${f.chip === c}">${esc(c)}</button>`).join('')}</div>` : ''}
+      <div class="sels">${def.sel.filter(s => s.opciones.length).map(s => `<label><span>${esc(s.etiqueta)}</span><select data-fs="${s.campo}"><option value="">Todos</option>${s.opciones.map(o => `<option value="${esc(o[0])}"${f[s.campo] === o[0] ? ' selected' : ''}>${esc(o[1])}</option>`).join('')}</select></label>`).join('')}
+      ${conArch ? `<label class="chk"><input type="checkbox" data-arch${arch ? ' checked' : ''}> Ver archivados</label>` : ''}</div>`;
+    const cont = root.querySelector('.plist');
+    cont.className = 'plist l-' + tab;
+    cont.innerHTML = lista.length ? lista.map(item[tab]).join('') : `<p class="empty">${q || Object.values(f).some(Boolean) ? 'Nada coincide con ese filtro.' : `Todavía no hay ${esc(base(tab).n.toLowerCase())} públicos. Creá el primero con «Nuevo ${esc(base(tab).uno)}».`}</p>`;
+  }
+  const modoBtn = () => esAdmin() ? `<span class="modo" role="group" aria-label="Vista"><button type="button" data-modo="feed" aria-pressed="${modo === 'feed'}">Feed</button><button type="button" data-modo="panel" aria-pressed="${modo === 'panel'}">Panel</button></span>` : '';
+  function cargarPanel() {
+    cargando = true; PD = null; drawPanel();
+    server.panel(sesion()).then(p => { PD = p; cargando = false; if (modo === 'panel') drawPanel(); })
+      .catch(x => { cargando = false; if (String(x) === 'sesion') { guardarSesion(null); D = null; login(); return; } if (modo === 'panel') drawPanel(); });
+  }
+
+  /* Hoja para crear notas */
+  const campo = (id, etiqueta, html) => `<div class="f"><label for="${id}">${etiqueta}</label>${html}</div>`;
+  const select = (id, opciones, vacio, def) => `<select id="${id}" name="${id}">${vacio ? `<option value="">${vacio}</option>` : ''}${opciones.map(o => `<option${o === def ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select>`;
+  const picker = (k, etiqueta) => `<div class="f"><span class="lab">${etiqueta}</span><div class="picker" data-pk="${k}"><div class="elegidos"></div>
+    <input type="text" placeholder="Buscar y elegir" aria-label="${etiqueta}: buscar" autocomplete="off"><div class="sug" role="listbox"></div></div></div>`;
+  const REL = { proyectos: [['areas', 'Áreas'], ['contactos', 'Cliente']], areas: [['contactos', 'Cliente']], accionables: [['proyectos', 'Proyecto'], ['contactos', 'Cliente']],
+    recursos: [['areas', 'Áreas'], ['proyectos', 'Proyectos'], ['metadatos', 'Metadatos'], ['contactos', 'Cliente']], metadatos: [['areas', 'Áreas'], ['proyectos', 'Proyectos']] };
+  function formDe(k) {
+    const vis = campo('h-vis', 'Visibilidad en el portal', select('h-vis', OPC.vis, 'Sin visibilidad (nadie la ve)'));
+    const extra = {
+      proyectos: campo('h-estado', 'Estado', select('h-estado', OPC.estadoP, '', 'Planeado')) + campo('h-prioridad', 'Prioridad', select('h-prioridad', OPC.prioridad, 'Sin prioridad'))
+        + `<div class="dos">${campo('h-inicio', 'Comienzo', '<input id="h-inicio" type="date">')}${campo('h-vence', 'Vence', '<input id="h-vence" type="date">')}</div>`
+        + campo('h-detalle', 'Subtítulo', '<input id="h-detalle" type="text" maxlength="300">') + vis,
+      areas: campo('h-tipo', 'Tipo', select('h-tipo', OPC.tipoA, 'Sin tipo')) + campo('h-estado', 'Estado', select('h-estado', OPC.estadoA, '', 'En progreso')) + vis,
+      accionables: campo('h-fecha', 'Fecha', `<input id="h-fecha" type="date" value="${hoy()}">`) + campo('h-link', 'Link (opcional)', '<input id="h-link" type="url" placeholder="https://">'),
+      recursos: `<div class="dos">${campo('h-tipo', 'Tipo', select('h-tipo', OPC.tipoR, 'Sin tipo'))}${campo('h-entrega', 'Tipo de entrega', select('h-entrega', OPC.entrega, 'Ninguno'))}</div>`
+        + `<div class="dos">${campo('h-fecha', 'Fecha', `<input id="h-fecha" type="date" value="${hoy()}">`)}${campo('h-link', 'Link (opcional)', '<input id="h-link" type="url" placeholder="https://">')}</div>`
+        + campo('h-detalle', 'Subtítulo', '<input id="h-detalle" type="text" maxlength="300">') + vis,
+      metadatos: '' }[k];
+    return campo('h-nombre', 'Nombre', '<input id="h-nombre" type="text" required maxlength="200" autocomplete="off">') + extra
+      + REL[k].map(r => picker(r[0], r[1])).join('')
+      + campo('h-texto', 'Notas', '<textarea id="h-texto" placeholder="Lo que quieras dejar escrito en la nota"></textarea>')
+      + `<div class="f"><span class="lab">Archivos</span><label class="drop"><input type="file" multiple data-files><span>Elegí archivos o arrastralos acá. Hasta 20 MB cada uno.</span></label><ul class="files"></ul></div>`;
+  }
+  function abrirHoja(k) { hoja = { k, sel: {}, files: [], estado: '' }; dibujarHoja(); setTimeout(() => root.querySelector('#h-nombre')?.focus(), 60); }
+  function dibujarHoja() {
+    let h = root.querySelector('.hoja-capa');
+    if (!h) {
+      h = document.createElement('div'); h.className = 'hoja-capa';
+      h.innerHTML = `<form class="hoja" role="dialog" aria-modal="true" aria-labelledby="h-tit" novalidate><div class="hoja-cab"><h3 id="h-tit"></h3><button type="button" class="cerrar" data-cerrar aria-label="Cerrar">×</button></div>
+        <div class="hoja-cuerpo">${formDe(hoja.k)}</div><p class="hoja-err" role="alert"></p><div class="hoja-pie"><button type="button" class="otro" data-cerrar>Cancelar</button><button type="submit" class="go">Crear ${esc(base(hoja.k).uno)}</button></div></form>`;
+      root.appendChild(h);
+      h.querySelector('#h-tit').textContent = 'Nuevo ' + base(hoja.k).uno;
+      h.addEventListener('submit', ev => { ev.preventDefault(); enviarHoja(); });
+      h.addEventListener('keydown', ev => { if (ev.key === 'Escape') cerrarHoja(); });
+      h.addEventListener('mousedown', ev => { if (ev.target === h) cerrarHoja(); });
+    }
+    h.querySelectorAll('.picker').forEach(pk => {
+      const k = pk.dataset.pk, elegidos = hoja.sel[k] || [];
+      pk.querySelector('.elegidos').innerHTML = elegidos.map(id => `<button type="button" class="chip-x" data-quitar="${k}:${esc(id)}" aria-label="Quitar ${esc(k === 'contactos' ? PD.contactos[id] : nombreDe(k, id))}">${esc(k === 'contactos' ? PD.contactos[id] : nombreDe(k, id))} ×</button>`).join('');
+    });
+    h.querySelector('.files').innerHTML = hoja.files.map((f, i) => `<li><span>${esc(f.name)}</span><small>${(f.size / 1048576).toFixed(1)} MB</small><button type="button" class="link" data-sacar="${i}">Quitar</button></li>`).join('');
+  }
+  function cerrarHoja() { if (hoja && hoja.estado === 'enviando') return; hoja = null; root.querySelector('.hoja-capa')?.remove(); root.querySelector(`[data-nuevo]`)?.focus(); }
+  function sugerir(pk) {
+    const k = pk.dataset.pk, t = norm(pk.querySelector('input').value), ya = hoja.sel[k] || [];
+    const todos = k === 'contactos' ? Object.entries(PD.contactos).map(([id, n]) => ({ id, nombre: n })) : PD[k];
+    const L = todos.filter(x => x.nombre && !ya.includes(x.id) && (!t || norm(x.nombre).includes(t))).slice(0, 6);
+    pk.querySelector('.sug').innerHTML = t || document.activeElement === pk.querySelector('input') ? L.map(x => `<button type="button" role="option" data-elegir="${k}:${esc(x.id)}">${esc(x.nombre)}</button>`).join('') : '';
+  }
+  const leer = f => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = no; r.readAsDataURL(f); });
+  async function enviarHoja() {
+    const h = root.querySelector('.hoja-capa'), err = h.querySelector('.hoja-err'), btn = h.querySelector('[type=submit]');
+    const v = id => (h.querySelector('#' + id) || {}).value || '';
+    const nombre = v('h-nombre').trim();
+    if (!nombre) { err.textContent = 'Escribí un nombre para la nota.'; h.querySelector('#h-nombre').focus(); return; }
+    const k = hoja.k, d = Object.assign({ base: k, nombre, texto: v('h-texto'), estado: v('h-estado'), prioridad: v('h-prioridad'), inicio: v('h-inicio'), vence: v('h-vence'),
+      detalle: v('h-detalle'), tipo: v('h-tipo'), entrega: v('h-entrega'), fecha: v('h-fecha'), link: v('h-link'), vis: v('h-vis') }, hoja.sel);
+    hoja.estado = 'enviando'; btn.disabled = true; err.textContent = ''; btn.textContent = 'Creando…';
+    try {
+      const r = await server.crear(sesion(), d);
+      PD[k].unshift(r.item);
+      for (let i = 0; i < hoja.files.length; i++) {
+        const f = hoja.files[i];
+        btn.textContent = `Subiendo ${i + 1} de ${hoja.files.length}…`;
+        await server.adjuntar(sesion(), r.id, f.name, f.type || 'application/octet-stream', await leer(f));
+      }
+      const tipoNombre = base(k).uno;
+      hoja.estado = ''; chispas(btn); cerrarHoja(); tab = k;
+      toast = `Listo: ${esc(tipoNombre[0].toUpperCase() + tipoNombre.slice(1))} «${esc(nombre)}» creado en Notion. <a href="${esc(r.url)}" target="_blank" rel="noopener">Abrir</a>`;
+      drawPanel(); setTimeout(() => { toast = ''; root.querySelector('.toast')?.remove(); }, 7000);
+    } catch (x) {
+      hoja.estado = ''; btn.disabled = false; btn.textContent = 'Crear ' + base(k).uno;
+      if (String(x) === 'sesion') { guardarSesion(null); D = null; hoja = null; login(); return; }
+      err.textContent = String(x) === 'tamaño' ? 'Un archivo pesa más de 20 MB. Sacalo y probá de nuevo.' : 'No se pudo crear la nota. Probá de nuevo en un rato.';
+    }
+  }
+
+  root.addEventListener('click', ev => {
+    const b = ev.target.closest('button'); if (!b || !D) return;
+    const d = b.dataset;
+    if (d.modo) { modo = d.modo; if (modo === 'panel') { PD ? drawPanel() : cargarPanel(); } else draw(); }
+    else if ('recargar' in d) cargarPanel();
+    else if (d.tab) { tab = d.tab; q = ''; drawPanel(); }
+    else if (d.fc !== undefined) { F[tab] = Object.assign({}, F[tab], { chip: d.fc }); listaPanel(); }
+    else if (d.nuevo) abrirHoja(d.nuevo);
+    else if ('cerrar' in d) cerrarHoja();
+    else if (d.meta) { tab = 'recursos'; q = ''; F.recursos = { metadatos: d.meta }; drawPanel(); }
+    else if (d.hecho) {
+      const x = PD.accionables.find(y => y.id === d.hecho); x.hecho = !x.hecho; if (x.hecho) chispas(b); listaPanel();
+      server.completar(sesion(), x.id, x.hecho).catch(() => { x.hecho = !x.hecho; toast = 'No se pudo guardar el cambio. Probá de nuevo.'; drawPanel(); });
+    }
+    else if (d.elegir) { const [k, id] = d.elegir.split(':'); (hoja.sel[k] = hoja.sel[k] || []).push(id); const pk = b.closest('.picker'); pk.querySelector('input').value = ''; dibujarHoja(); sugerir(pk); pk.querySelector('input').focus(); }
+    else if (d.quitar) { const [k, id] = d.quitar.split(':'); hoja.sel[k] = (hoja.sel[k] || []).filter(x => x !== id); dibujarHoja(); }
+    else if (d.sacar !== undefined) { hoja.files.splice(+d.sacar, 1); dibujarHoja(); }
+  });
+  root.addEventListener('input', ev => {
+    const t = ev.target;
+    if ('q' in t.dataset) { q = t.value; listaPanel(); }
+    else if (t.closest('.picker')) sugerir(t.closest('.picker'));
+  });
+  root.addEventListener('focusin', ev => { const pk = ev.target.closest && ev.target.closest('.picker'); if (pk && hoja) sugerir(pk); });
+  root.addEventListener('change', ev => {
+    const t = ev.target;
+    if (t.dataset.fs) { F[tab] = Object.assign({}, F[tab], { [t.dataset.fs]: t.value }); listaPanel(); }
+    else if ('arch' in t.dataset) { arch = t.checked; drawPanel(); }
+    else if ('files' in t.dataset) {
+      const grandes = [...t.files].filter(f => f.size > 20 * 1048576);
+      hoja.files.push(...[...t.files].filter(f => f.size <= 20 * 1048576)); t.value = '';
+      root.querySelector('.hoja-err').textContent = grandes.length ? `No sumé ${grandes.map(f => f.name).join(', ')}: pesa más de 20 MB.` : '';
+      dibujarHoja();
+    }
+  });
 
   if (sesion()) {
     root.innerHTML = `<div class="qp">${bar()}<p class="empty">Cargando…</p></div>`;
