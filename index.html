@@ -448,6 +448,13 @@ body:has(.panel){max-width:1100px !important}
 .trel{margin:16px 0 8px;font-size:13px;color:var(--soft);font-weight:600}
 @media (max-width:380px){.tgal{grid-template-columns:repeat(2,1fr)}.tcab{grid-template-columns:1fr 1fr}.tcab>:first-child{grid-column:1/-1}}
 
+/* 4.6: Capturar y mínimo de nota */
+.panel .capturar{position:fixed;right:18px;bottom:22px;z-index:15;min-height:52px;padding:0 22px;border-radius:999px;border:0;background:linear-gradient(135deg,var(--cyan),#3d7bff);color:#00022a;font:700 15px Inter,sans-serif;cursor:pointer;box-shadow:0 10px 30px rgba(0,180,255,.35)}
+.phone .panel .capturar{position:absolute}
+.panel .capturar:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.hoja .minimo{margin:12px 0 0;font-size:13px;color:var(--soft);line-height:1.45}
+.hoja textarea#h-resena{min-height:64px}
+
 body{max-width:560px;margin:0 auto}
 </style></head>
 <body><div id="app"></div>
@@ -472,7 +479,8 @@ const server = {
   completar: (sesion, id, hecho) => llamar({ accion: 'completar', sesion, id, hecho }),
   cambiarClave: (sesion, actual, nueva) => llamar({ accion: 'cambiarClave', sesion, actual, nueva }),
   editar: (sesion, id, cambio) => llamar({ accion: 'editar', sesion, id, cambio }),
-  tablero: (sesion, base, id, como) => llamar({ accion: 'tablero', sesion, base, id, como })
+  tablero: (sesion, base, id, como) => llamar({ accion: 'tablero', sesion, base, id, como }),
+  capturar: (sesion, datos) => llamar({ accion: 'capturar', sesion, datos })
 };
 const KEY = 'qc-portal-v2';
 const AVATAR = 'emma.webp', CARA = 'emma-face.webp';
@@ -596,7 +604,7 @@ function Portal(root) {
         <div class="dots">${imgs.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>`;
     }
     if (e.mp4) return `<div class="media"><video src="${esc(e.mp4)}" controls playsinline preload="metadata"></video></div>`;
-    if (e.driveId && (e.tipo === 'Video' || e.tipo === 'Reporte')) return `<div class="media"><iframe src="https://drive.google.com/file/d/${encodeURIComponent(e.driveId)}/preview" allow="autoplay; fullscreen" allowfullscreen title="${esc(e.titulo)}"></iframe></div>`;
+    if (e.driveId && (e.tipo === 'Video' || e.tipo === 'Reporte')) return `<div class="media"><iframe loading="lazy" src="https://drive.google.com/file/d/${encodeURIComponent(e.driveId)}/preview" allow="autoplay; fullscreen" allowfullscreen title="${esc(e.titulo)}"></iframe></div>`;
     if (imgs.length) return `<div class="media"><img src="${esc(imgs[0])}" alt="${esc(e.titulo)}" loading="lazy"></div>`;
     return '';
   }
@@ -913,7 +921,7 @@ function Portal(root) {
     { k: 'accionables', n: 'Accionables', uno: 'accionable', letra: '✓' },
     { k: 'recursos', n: 'Recursos', uno: 'recurso', letra: 'R' },
     { k: 'metadatos', n: 'Metadatos', uno: 'metadato', letra: '#' }];
-  const base = k => BASES.find(b => b.k === k);
+  const base = k => k === 'captura' ? { k: 'captura', uno: 'captura', n: 'Capturas' } : BASES.find(b => b.k === k);
   const OPC = {
     estadoP: ['Bandeja de entrada', 'Planeado', 'En progreso', 'Finalizado', 'Vencido', 'Cancelado'],
     prioridad: ['Baja', 'Media', 'Alta'], estadoA: ['No compenzado', 'En progreso', 'Completado'],
@@ -973,6 +981,7 @@ function Portal(root) {
   function drawPanel() {
     const b = base(tab);
     root.innerHTML = `<div class="qp panel">${bar(`<span class="who">${modoBtn()}<button class="help-btn" type="button" data-tour>Ver recorrido</button></span>`)}
+      <button class="capturar" type="button" data-nuevo="captura" aria-label="Capturar una idea, foto o archivo">Capturar</button>
       <div class="ph-h"><h3>Tu sistema</h3><p>Lo público de tu Notion, ordenado como PARA. Lo que crees acá va a tus bases públicas.</p><p class="sync" role="status"></p></div>
       ${!PD ? `<p class="empty">${cargando ? 'Trayendo tus notas de Notion…' : 'No se pudo cargar el panel. <button class="link" type="button" data-recargar>Probar de nuevo</button>'}</p>` : `
       <nav class="para" aria-label="Bases">${BASES.map(x => `<button type="button" data-tab="${x.k}" aria-pressed="${x.k === tab}"><span class="l">${esc(x.letra)}</span><b>${PD[x.k].filter(y => !y.archivo).length}</b><small>${esc(x.n)}</small></button>`).join('')}</nav>
@@ -1023,6 +1032,10 @@ function Portal(root) {
   const REL = { proyectos: [['areas', 'Áreas'], ['contactos', 'Cliente']], areas: [['contactos', 'Cliente']], accionables: [['proyectos', 'Proyecto'], ['contactos', 'Cliente']],
     recursos: [['areas', 'Áreas'], ['proyectos', 'Proyectos'], ['metadatos', 'Metadatos'], ['contactos', 'Cliente']], metadatos: [['areas', 'Áreas'], ['proyectos', 'Proyectos']] };
   function formDe(k) {
+    if (k === 'captura') return campo('h-texto', '¿Qué querés guardar?', '<textarea id="h-texto" rows="5" placeholder="Una idea, algo que pasó, un pendiente… Escribilo como te salga."></textarea>')
+      + campo('h-link', 'Link (opcional)', '<input id="h-link" type="url" placeholder="https://">')
+      + `<div class="f"><span class="lab">Fotos o archivos (opcional)</span><label class="drop"><input type="file" multiple data-files><span>Elegí archivos o sacá una foto. Hasta 20 MB cada uno.</span></label><ul class="files"></ul></div>`
+      + `<p class="minimo">Va a Captura pública y se copia sola a tu Bandeja de Entrada privada. Después la IA o vos la ordenan.</p>`;
     const vis = campo('h-vis', 'Visibilidad en el portal', select('h-vis', OPC.vis, 'Sin visibilidad (nadie la ve)'));
     const extra = {
       proyectos: campo('h-estado', 'Estado', select('h-estado', OPC.estadoP, '', 'Planeado')) + campo('h-prioridad', 'Prioridad', select('h-prioridad', OPC.prioridad, 'Sin prioridad'))
@@ -1032,22 +1045,24 @@ function Portal(root) {
       accionables: campo('h-fecha', 'Fecha', `<input id="h-fecha" type="date" value="${hoy()}">`) + campo('h-link', 'Link (opcional)', '<input id="h-link" type="url" placeholder="https://">'),
       recursos: `<div class="dos">${campo('h-tipo', 'Tipo', select('h-tipo', OPC.tipoR, 'Sin tipo'))}${campo('h-entrega', 'Tipo de entrega', select('h-entrega', OPC.entrega, 'Ninguno'))}</div>`
         + `<div class="dos">${campo('h-fecha', 'Fecha', `<input id="h-fecha" type="date" value="${hoy()}">`)}${campo('h-link', 'Link (opcional)', '<input id="h-link" type="url" placeholder="https://">')}</div>`
-        + campo('h-detalle', 'Subtítulo', '<input id="h-detalle" type="text" maxlength="300">') + vis,
+        + campo('h-resena', 'Descripción breve', '<textarea id="h-resena" maxlength="400" rows="2" placeholder="Qué es y para qué sirve, en una o dos frases"></textarea>')
+        + `<div class="dos">${campo('h-fuente', 'De dónde viene', '<input id="h-fuente" type="text" maxlength="300" placeholder="Autor, sitio o cliente">')}${campo('h-claves', 'Palabras clave', '<input id="h-claves" type="text" maxlength="300" placeholder="separadas por comas">')}</div>`
+        + `<p class="minimo">Lo mínimo: nombre, descripción, tipo, de dónde viene, palabras clave, metadatos y relaciones. Si algo no lo sabés, dejalo vacío.</p>` + vis,
       metadatos: '' }[k];
     return campo('h-nombre', 'Nombre', '<input id="h-nombre" type="text" required maxlength="200" autocomplete="off">') + extra
       + REL[k].map(r => picker(r[0], r[1])).join('')
       + campo('h-texto', 'Notas', '<textarea id="h-texto" placeholder="Lo que quieras dejar escrito en la nota"></textarea>')
       + `<div class="f"><span class="lab">Archivos</span><label class="drop"><input type="file" multiple data-files><span>Elegí archivos o arrastralos acá. Hasta 20 MB cada uno.</span></label><ul class="files"></ul></div>`;
   }
-  function abrirHoja(k) { hoja = { k, sel: {}, files: [], estado: '' }; dibujarHoja(); setTimeout(() => root.querySelector('#h-nombre')?.focus(), 60); }
+  function abrirHoja(k) { hoja = { k, sel: {}, files: [], estado: '' }; dibujarHoja(); setTimeout(() => root.querySelector(k === 'captura' ? '#h-texto' : '#h-nombre')?.focus(), 60); }
   function dibujarHoja() {
     let h = root.querySelector('.hoja-capa');
     if (!h) {
       h = document.createElement('div'); h.className = 'hoja-capa';
       h.innerHTML = `<form class="hoja" role="dialog" aria-modal="true" aria-labelledby="h-tit" novalidate><div class="hoja-cab"><h3 id="h-tit"></h3><button type="button" class="cerrar" data-cerrar aria-label="Cerrar">×</button></div>
-        <div class="hoja-cuerpo">${formDe(hoja.k)}</div><p class="hoja-err" role="alert"></p><div class="hoja-pie"><button type="button" class="otro" data-cerrar>Cancelar</button><button type="submit" class="go">Crear ${esc(base(hoja.k).uno)}</button></div></form>`;
+        <div class="hoja-cuerpo">${formDe(hoja.k)}</div><p class="hoja-err" role="alert"></p><div class="hoja-pie"><button type="button" class="otro" data-cerrar>Cancelar</button><button type="submit" class="go">${hoja.k === 'captura' ? 'Guardar captura' : 'Crear ' + esc(base(hoja.k).uno)}</button></div></form>`;
       root.appendChild(h);
-      h.querySelector('#h-tit').textContent = 'Nuevo ' + base(hoja.k).uno;
+      h.querySelector('#h-tit').textContent = hoja.k === 'captura' ? 'Capturar' : 'Nuevo ' + base(hoja.k).uno;
       h.addEventListener('submit', ev => { ev.preventDefault(); enviarHoja(); });
       h.addEventListener('keydown', ev => { if (ev.key === 'Escape') cerrarHoja(); });
       h.addEventListener('mousedown', ev => { if (ev.target === h) cerrarHoja(); });
@@ -1066,13 +1081,36 @@ function Portal(root) {
     pk.querySelector('.sug').innerHTML = t || document.activeElement === pk.querySelector('input') ? L.map(x => `<button type="button" role="option" data-elegir="${k}:${esc(x.id)}">${esc(x.nombre)}</button>`).join('') : '';
   }
   const leer = f => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = no; r.readAsDataURL(f); });
+  async function enviarCaptura(h, err, btn, v) {
+    const texto = v('h-texto').trim(), link = v('h-link').trim();
+    if (!texto && !link && !hoja.files.length) { err.textContent = 'Escribí algo, pegá un link o sumá un archivo.'; h.querySelector('#h-texto').focus(); return; }
+    hoja.estado = 'enviando'; btn.disabled = true; err.textContent = ''; btn.textContent = 'Guardando…';
+    try {
+      const r = await server.capturar(sesion(), { texto, link });
+      for (let i = 0; i < hoja.files.length; i++) {
+        const f = hoja.files[i];
+        btn.textContent = `Subiendo ${i + 1} de ${hoja.files.length}…`;
+        await server.adjuntar(sesion(), r.id, f.name, f.type || 'application/octet-stream', await leer(f));
+      }
+      hoja.estado = ''; chispas(btn); cerrarHoja();
+      toast = 'Listo: quedó en tu Bandeja de Entrada para ordenarla después.';
+      drawPanel(); setTimeout(() => { toast = ''; root.querySelector('.toast')?.remove(); }, 6000);
+    } catch (x) {
+      if (!hoja) return;
+      hoja.estado = ''; btn.disabled = false; btn.textContent = 'Guardar captura';
+      if (String(x) === 'sesion') { guardarSesion(null); D = null; hoja = null; login(); return; }
+      err.textContent = String(x) === 'tamaño' ? 'Un archivo pesa más de 20 MB. Sacalo y probá de nuevo.' : 'No se pudo guardar la captura. Probá de nuevo en un rato.';
+    }
+  }
   async function enviarHoja() {
     const h = root.querySelector('.hoja-capa'), err = h.querySelector('.hoja-err'), btn = h.querySelector('[type=submit]');
     const v = id => (h.querySelector('#' + id) || {}).value || '';
+    if (hoja.k === 'captura') return enviarCaptura(h, err, btn, v);
     const nombre = v('h-nombre').trim();
     if (!nombre) { err.textContent = 'Escribí un nombre para la nota.'; h.querySelector('#h-nombre').focus(); return; }
     const k = hoja.k, d = Object.assign({ base: k, nombre, texto: v('h-texto'), estado: v('h-estado'), prioridad: v('h-prioridad'), inicio: v('h-inicio'), vence: v('h-vence'),
-      detalle: v('h-detalle'), tipo: v('h-tipo'), entrega: v('h-entrega'), fecha: v('h-fecha'), link: v('h-link'), vis: v('h-vis') }, hoja.sel);
+      detalle: v('h-detalle'), tipo: v('h-tipo'), entrega: v('h-entrega'), fecha: v('h-fecha'), link: v('h-link'), vis: v('h-vis'),
+      resena: v('h-resena'), fuente: v('h-fuente'), claves: v('h-claves') }, hoja.sel);
     hoja.estado = 'enviando'; btn.disabled = true; err.textContent = ''; btn.textContent = 'Creando…';
     try {
       const r = await server.crear(sesion(), d);
@@ -1087,6 +1125,7 @@ function Portal(root) {
       toast = `Listo: ${esc(tipoNombre[0].toUpperCase() + tipoNombre.slice(1))} «${esc(nombre)}» creado en Notion. <a href="${esc(r.url)}" target="_blank" rel="noopener">Abrir</a>`;
       drawPanel(); setTimeout(() => { toast = ''; root.querySelector('.toast')?.remove(); }, 7000);
     } catch (x) {
+      if (!hoja) { toast = 'La nota se creó, pero no se pudo actualizar la lista. Tocá Actualizar.'; drawPanel(); return; }
       hoja.estado = ''; btn.disabled = false; btn.textContent = 'Crear ' + base(k).uno;
       if (String(x) === 'sesion') { guardarSesion(null); D = null; hoja = null; login(); return; }
       err.textContent = String(x) === 'tamaño' ? 'Un archivo pesa más de 20 MB. Sacalo y probá de nuevo.' : 'No se pudo crear la nota. Probá de nuevo en un rato.';
