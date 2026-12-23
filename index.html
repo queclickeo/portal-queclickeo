@@ -455,6 +455,10 @@ body:has(.panel){max-width:1100px !important}
 .hoja .minimo{margin:12px 0 0;font-size:13px;color:var(--soft);line-height:1.45}
 .hoja textarea#h-resena{min-height:64px}
 
+/* 4.8: día previsto y tiempo estimado en accionables */
+.acc .tags .prev{font-size:12px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--soft)}
+.acc .tags .prev.tarde{border-color:var(--amber);color:var(--amber)}
+
 body{max-width:560px;margin:0 auto}
 </style></head>
 <body><div id="app"></div>
@@ -928,7 +932,11 @@ function Portal(root) {
     tipoA: ['School', 'Business', 'Personal', 'Empleo'],
     tipoR: ['Imagen', 'Video', 'PDF', 'Nota', 'Artículo', 'Social Media Post', 'Podcast', 'Curso', 'Web Clip', 'Tweet', 'Archivo', 'Portal', 'Certificación'],
     entrega: ['Video', 'Imagen', 'Carrusel', 'Copy', 'Reporte', 'Pauta', 'Presupuesto', 'Propuesta comercial'], vis: ['Oculto', 'Compartido', 'Publicado'] };
-  const hoy = () => new Date().toISOString().slice(0, 10);
+  const hoy = () => new Date().toLocaleDateString('sv-SE');
+  const finSemana = () => { const d = new Date(); d.setDate(d.getDate() + ((7 - d.getDay()) % 7)); return d.toLocaleDateString('sv-SE'); };
+  const cuando = x => x.previsto || x.fecha || '';
+  const enPlazo = (x, tope) => !x.hecho && !!cuando(x) && cuando(x).slice(0, 10) <= tope;
+  const minutos = m => !m ? '' : m < 60 ? m + ' min' : (Math.round(m / 6) / 10).toString().replace('.', ',') + ' h';
   const dia = f => f ? new Date(f.length === 10 ? f + 'T12:00:00' : f).toLocaleDateString('es-AR', { day: 'numeric', month: 'short' }) : '';
   const nombreDe = (k, id) => { const x = (PD[k] || []).find(y => y.id === id); return x ? x.nombre : ''; };
   const clientes = x => (x.contactos || []).map(c => PD.contactos[c]).filter(Boolean);
@@ -942,7 +950,7 @@ function Portal(root) {
     const sel = (campo, etiqueta, k2) => ({ campo, etiqueta, opciones: relOpc(L, campo, k2 || campo) });
     if (k === 'proyectos') return { chip: 'estado', chips: presentes(L, 'estado'), sel: [sel('areas', 'Área'), sel('contactos', 'Cliente'), { campo: 'prioridad', etiqueta: 'Prioridad', opciones: presentes(L, 'prioridad').map(v => [v, v]) }] };
     if (k === 'areas') return { chip: 'estado', chips: presentes(L, 'estado'), sel: [{ campo: 'tipo', etiqueta: 'Tipo', opciones: presentes(L, 'tipo').map(v => [v, v]) }, sel('contactos', 'Cliente')] };
-    if (k === 'accionables') return { chip: 'hecho', chips: ['Pendientes', 'Hechos'], sel: [sel('proyectos', 'Proyecto'), sel('contactos', 'Cliente')] };
+    if (k === 'accionables') return { chip: 'hecho', chips: ['Hoy', 'Esta semana', 'Pendientes', 'Hechos'], sel: [sel('proyectos', 'Proyecto'), sel('contactos', 'Cliente')] };
     if (k === 'recursos') return { chip: 'tipo', chips: presentes(L, 'tipo'), sel: [{ campo: 'entrega', etiqueta: 'Entrega', opciones: presentes(L, 'entrega').map(v => [v, v]) }, sel('areas', 'Área'), sel('proyectos', 'Proyecto'), sel('metadatos', 'Metadato'), sel('contactos', 'Cliente')] };
     return { chip: null, chips: [], sel: [sel('contactos', 'Cliente')] };
   }
@@ -950,9 +958,10 @@ function Portal(root) {
     const f = F[k] || {}, def = filtrosDe(k, PD[k]);
     let L = PD[k].filter(x => arch || !x.archivo);
     if (q) { const t = norm(q); L = L.filter(x => norm([x.nombre, x.detalle, (x.etiquetas || []).join(' '), clientes(x).join(' ')].join(' ')).includes(t)); }
-    if (f.chip) L = L.filter(x => def.chip === 'hecho' ? (f.chip === 'Hechos') === !!x.hecho : x[def.chip] === f.chip);
+    if (f.chip) L = L.filter(x => def.chip !== 'hecho' ? x[def.chip] === f.chip
+      : f.chip === 'Hoy' ? enPlazo(x, hoy()) : f.chip === 'Esta semana' ? enPlazo(x, finSemana()) : (f.chip === 'Hechos') === !!x.hecho);
     def.sel.forEach(s => { const v = f[s.campo]; if (v) L = L.filter(x => Array.isArray(x[s.campo]) ? x[s.campo].includes(v) : x[s.campo] === v); });
-    if (k === 'accionables') L = L.slice().sort((a, b) => (!!a.hecho - !!b.hecho) || (a.fecha || '9').localeCompare(b.fecha || '9'));
+    if (k === 'accionables') L = L.slice().sort((a, b) => (!!a.hecho - !!b.hecho) || (cuando(a) || '9').localeCompare(cuando(b) || '9'));
     return L;
   }
 
@@ -970,7 +979,7 @@ function Portal(root) {
       <h4>${esc(x.nombre)}</h4><div class="tags">${quien(x)}</div>
       <div class="pie"><span>${(x.proyectos || []).length} proyectos · ${(x.recursos || []).length} recursos</span>${abrir(x)}</div></article>`,
     accionables: x => `<div class="acc${x.hecho ? ' hecho' : ''}"><button type="button" class="tick" data-hecho="${esc(x.id)}" aria-pressed="${x.hecho}" aria-label="${x.hecho ? 'Marcar como pendiente' : 'Marcar como hecho'}: ${esc(x.nombre)}"></button>
-      <div class="cuerpo"><b>${esc(x.nombre)}</b><div class="tags">${x.fecha && !x.hecho ? vence(x.fecha) : x.fecha ? `<span class="vence">${esc(dia(x.fecha))}</span>` : ''}${etiq(x.proyectos, 'proyectos')}${quien(x)}</div></div>${abrir(x)}</div>`,
+      <div class="cuerpo"><b>${esc(x.nombre)}</b><div class="tags">${x.hecho && x.cierre ? `<span class="vence">Hecho ${esc(dia(x.cierre))}</span>` : ''}${x.previsto && !x.hecho ? `<span class="prev${x.previsto < hoy() ? ' tarde' : ''}">Para ${esc(x.previsto === hoy() ? 'hoy' : dia(x.previsto))}</span>` : ''}${x.fecha && !x.hecho ? vence(x.fecha) : x.fecha && !x.cierre ? `<span class="vence">${esc(dia(x.fecha))}</span>` : ''}${x.estimado && !x.hecho ? `<span class="prev">${esc(minutos(x.estimado))}</span>` : ''}${etiq(x.proyectos, 'proyectos')}${quien(x)}</div></div>${abrir(x)}</div>`,
     recursos: x => `<article class="rec${x.archivo ? ' arch' : ''}"><div class="foto${x.foto ? '' : ' vacia'}">${x.foto ? `<img src="${esc(x.foto)}" alt="" loading="lazy">` : `<span>${esc((x.tipo || x.entrega || 'Nota').slice(0, 1))}</span>`}
       ${x.video ? '<i class="play" aria-label="Tiene video"></i>' : ''}<em>${esc(x.entrega || x.tipo || 'Recurso')}</em></div>
       <div class="info"><b>${esc(x.nombre)}</b><small>${esc([dia(x.fecha), clientes(x)[0]].filter(Boolean).join(' · ') || (x.archivos ? x.archivos + ' archivos' : ''))}</small>${abrir(x)}</div></article>`,
@@ -1042,7 +1051,8 @@ function Portal(root) {
         + `<div class="dos">${campo('h-inicio', 'Comienzo', '<input id="h-inicio" type="date">')}${campo('h-vence', 'Vence', '<input id="h-vence" type="date">')}</div>`
         + campo('h-detalle', 'Subtítulo', '<input id="h-detalle" type="text" maxlength="300">') + vis,
       areas: campo('h-tipo', 'Tipo', select('h-tipo', OPC.tipoA, 'Sin tipo')) + campo('h-estado', 'Estado', select('h-estado', OPC.estadoA, '', 'En progreso')) + vis,
-      accionables: campo('h-fecha', 'Fecha', `<input id="h-fecha" type="date" value="${hoy()}">`) + campo('h-link', 'Link (opcional)', '<input id="h-link" type="url" placeholder="https://">'),
+      accionables: `<div class="dos">${campo('h-fecha', 'Vencimiento', `<input id="h-fecha" type="date" value="${hoy()}">`)}${campo('h-previsto', 'Día previsto', '<input id="h-previsto" type="date">')}</div>`
+        + campo('h-estimado', 'Tiempo estimado (minutos)', '<input id="h-estimado" type="number" min="1" max="10000" step="5" inputmode="numeric" placeholder="30">') + campo('h-link', 'Link (opcional)', '<input id="h-link" type="url" placeholder="https://">'),
       recursos: `<div class="dos">${campo('h-tipo', 'Tipo', select('h-tipo', OPC.tipoR, 'Sin tipo'))}${campo('h-entrega', 'Tipo de entrega', select('h-entrega', OPC.entrega, 'Ninguno'))}</div>`
         + `<div class="dos">${campo('h-fecha', 'Fecha', `<input id="h-fecha" type="date" value="${hoy()}">`)}${campo('h-link', 'Link (opcional)', '<input id="h-link" type="url" placeholder="https://">')}</div>`
         + campo('h-resena', 'Descripción breve', '<textarea id="h-resena" maxlength="400" rows="2" placeholder="Qué es y para qué sirve, en una o dos frases"></textarea>')
@@ -1110,7 +1120,7 @@ function Portal(root) {
     if (!nombre) { err.textContent = 'Escribí un nombre para la nota.'; h.querySelector('#h-nombre').focus(); return; }
     const k = hoja.k, d = Object.assign({ base: k, nombre, texto: v('h-texto'), estado: v('h-estado'), prioridad: v('h-prioridad'), inicio: v('h-inicio'), vence: v('h-vence'),
       detalle: v('h-detalle'), tipo: v('h-tipo'), entrega: v('h-entrega'), fecha: v('h-fecha'), link: v('h-link'), vis: v('h-vis'),
-      resena: v('h-resena'), fuente: v('h-fuente'), claves: v('h-claves') }, hoja.sel);
+      resena: v('h-resena'), fuente: v('h-fuente'), claves: v('h-claves'), previsto: v('h-previsto'), estimado: v('h-estimado') }, hoja.sel);
     hoja.estado = 'enviando'; btn.disabled = true; err.textContent = ''; btn.textContent = 'Creando…';
     try {
       const r = await server.crear(sesion(), d);
@@ -1385,7 +1395,7 @@ function Portal(root) {
     else if ('cerrar' in d) cerrarHoja();
     else if (d.meta) { tab = 'recursos'; q = ''; F.recursos = { metadatos: d.meta }; drawPanel(); }
     else if (d.hecho) {
-      const x = PD.accionables.find(y => y.id === d.hecho); x.hecho = !x.hecho; if (x.hecho) chispas(b); listaPanel(true); guardarLocal(LP, PD);
+      const x = PD.accionables.find(y => y.id === d.hecho); x.hecho = !x.hecho; x.cierre = x.hecho ? hoy() : ''; if (x.hecho) chispas(b); listaPanel(true); guardarLocal(LP, PD);
       server.completar(sesion(), x.id, x.hecho).catch(() => { x.hecho = !x.hecho; toast = 'No se pudo guardar el cambio. Probá de nuevo.'; drawPanel(); });
     }
     else if (d.elegir) { const [k, id] = d.elegir.split(':'); (hoja.sel[k] = hoja.sel[k] || []).push(id); const pk = b.closest('.picker'); pk.querySelector('input').value = ''; dibujarHoja(); sugerir(pk); pk.querySelector('input').focus(); }
